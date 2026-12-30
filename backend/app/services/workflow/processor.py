@@ -187,7 +187,7 @@ def _persist_findings(session: Session, run_id: int, findings: Sequence[FindingD
         session.add(_finding_row(run_id, finding))
 
 
-def _acquire_advisory_lock(session: Session, key: str) -> None:
+def acquire_advisory_lock(session: Session, key: str) -> None:
     session.execute(
         text(
             "SELECT pg_advisory_xact_lock(hashtext('ledgerflow_workflow'), hashtext(:key))"
@@ -196,7 +196,7 @@ def _acquire_advisory_lock(session: Session, key: str) -> None:
     )
 
 
-def _load_consumption_maps(session: Session) -> tuple[dict[int, Decimal], dict[int, Decimal]]:
+def load_consumption_maps(session: Session) -> tuple[dict[int, Decimal], dict[int, Decimal]]:
     po_rows = session.execute(
         select(POConsumption.purchase_order_id, func.sum(POConsumption.amount)).group_by(
             POConsumption.purchase_order_id
@@ -218,7 +218,7 @@ def _load_consumption_maps(session: Session) -> tuple[dict[int, Decimal], dict[i
     return consumed_by_po, consumed_item_qty
 
 
-def _apply_extraction(session: Session, invoice: Invoice, extraction: ExtractedInvoice) -> None:
+def apply_extraction_to_invoice(session: Session, invoice: Invoice, extraction: ExtractedInvoice) -> None:
     invoice.vendor_name_raw = field_str(extraction.vendor_name)
     invoice.vendor_tax_id_raw = field_str(extraction.vendor_tax_id)
     invoice.vendor_id = None
@@ -254,7 +254,7 @@ def _apply_extraction(session: Session, invoice: Invoice, extraction: ExtractedI
         )
 
 
-def _build_decision_values(
+def build_decision_values(
     extraction: ExtractedInvoice,
     vendor_result,
     po_result,
@@ -310,7 +310,7 @@ def _build_decision_values(
     }
 
 
-def _add_consumption(
+def add_consumption(
     session: Session,
     run: ProcessingRun,
     invoice: Invoice,
@@ -409,7 +409,7 @@ def _execute(
         raise ExtractionError("MISSING_DOCUMENT", "The uploaded invoice document is missing.")
 
     extraction = extractor(document.content, settings)
-    _apply_extraction(session, invoice, extraction)
+    apply_extraction_to_invoice(session, invoice, extraction)
     run.extraction_data = extraction.to_storage_dict()
     _record_stage_completed(
         session,
@@ -444,15 +444,15 @@ def _execute(
     )
     session.commit()
 
-    _acquire_advisory_lock(session, f"invoice:{invoice.id}")
-    _acquire_advisory_lock(session, f"file:{invoice.content_sha256}")
+    acquire_advisory_lock(session, f"invoice:{invoice.id}")
+    acquire_advisory_lock(session, f"file:{invoice.content_sha256}")
 
     state.stage = ProcessingStage.VENDOR_VERIFICATION
     started_at = _record_stage_started(session, run.id, ProcessingStage.VENDOR_VERIFICATION)
     vendors = list(session.scalars(select(Vendor).order_by(Vendor.id)))
     vendor_result = verify_vendor(extraction, vendors, settings)
     if vendor_result.vendor is not None:
-        _acquire_advisory_lock(session, f"vendor:{vendor_result.vendor.id}")
+        acquire_advisory_lock(session, f"vendor:{vendor_result.vendor.id}")
     _persist_findings(session, run.id, vendor_result.findings)
     _record_stage_completed(
         session,
@@ -472,7 +472,7 @@ def _execute(
             .order_by(PurchaseOrder.id)
         )
     )
-    consumed_by_po, consumed_item_qty = _load_consumption_maps(session)
+    consumed_by_po, consumed_item_qty = load_consumption_maps(session)
     po_result = match_purchase_order(
         extraction,
         vendor_result.vendor,
@@ -594,7 +594,7 @@ def _execute(
         *reconciliation_result.findings,
     ]
     all_findings = [*validation.findings, *final_stage_findings]
-    values = _build_decision_values(
+    values = build_decision_values(
         extraction,
         vendor_result,
         po_result,
@@ -611,7 +611,7 @@ def _execute(
     if decision_result.decision == Decision.APPROVED:
         if purchase_order is None:
             raise ValueError("Approved invoice does not have a matched purchase order.")
-        _add_consumption(
+        add_consumption(
             session,
             run,
             invoice,
@@ -758,4 +758,12 @@ def process_run(
             raise exc from None
 
 
-__all__ = ["ProcessingOutcome", "process_run"]
+__all__ = [
+    "ProcessingOutcome",
+    "acquire_advisory_lock",
+    "add_consumption",
+    "apply_extraction_to_invoice",
+    "build_decision_values",
+    "load_consumption_maps",
+    "process_run",
+]

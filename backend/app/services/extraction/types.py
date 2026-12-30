@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -30,7 +31,7 @@ class FieldValue(BaseModel):
     raw: str | None = None
 
     @classmethod
-    def missing(cls) -> "FieldValue":
+    def missing(cls) -> FieldValue:
         return cls(value=None, source=ExtractionSource.NONE, confidence=None, raw=None)
 
     @classmethod
@@ -41,7 +42,7 @@ class FieldValue(BaseModel):
         source: ExtractionSource,
         confidence: float,
         raw: str | None = None,
-    ) -> "FieldValue":
+    ) -> FieldValue:
         return cls(value=value, source=source, confidence=confidence, raw=raw)
 
 
@@ -113,3 +114,23 @@ def field_str(value: FieldValue | None) -> str | None:
     if value is None or value.value is None:
         return None
     return str(value.value)
+
+
+def restore_extraction(data: Mapping[str, Any]) -> ExtractedInvoice:
+    """Restore an extracted invoice from persisted JSON, including typed field values."""
+    invoice = ExtractedInvoice.model_validate(data)
+    for name in ("invoice_date", "due_date"):
+        field_value: FieldValue = getattr(invoice, name)
+        if isinstance(field_value.value, str) and field_value.value:
+            try:
+                field_value.value = date.fromisoformat(field_value.value)
+            except ValueError:
+                pass
+    for name in ("subtotal", "tax_amount", "total_amount"):
+        field_value = getattr(invoice, name)
+        if isinstance(field_value.value, str) and field_value.value:
+            try:
+                field_value.value = Decimal(field_value.value)
+            except InvalidOperation:
+                pass
+    return invoice

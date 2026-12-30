@@ -31,7 +31,7 @@ function Brand() {
       </span>
       <span>
         <span className="block text-base font-bold tracking-tight text-white">LedgerFlow</span>
-        <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#9a9a9a]">
+        <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#919bab]">
           Accounts payable
         </span>
       </span>
@@ -49,21 +49,21 @@ export function Layout() {
   const reviewCount = dashboard.data?.review_queue_count ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#050507] lg:pl-72">
+    <div className="min-h-screen bg-[#17191f] lg:pl-72">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#0a0a0a] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#6eacff] focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#1e222a] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#7db0ff] focus:shadow-lg"
       >
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col overflow-y-auto bg-black text-[#d9d9d9] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col overflow-y-auto bg-[#111318] text-[#cdd3dd] lg:flex">
         <div className="border-b border-white/5 px-6 py-6">
           <Brand />
         </div>
 
         <nav className="flex-1 px-4 py-5" aria-label="Primary navigation">
-          <p className="px-3 pb-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7f7f7f]">
+          <p className="px-3 pb-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#8792a4]">
             Workspace
           </p>
           <ul className="space-y-1">
@@ -131,11 +131,11 @@ export function Layout() {
               Auditable by design
             </div>
           </div>
-          <p className="mt-4 px-1 font-mono text-[10px] text-[#4c4c4c]">LedgerFlow · Invoice operations</p>
+          <p className="mt-4 px-1 font-mono text-[10px] text-[#6b7688]">LedgerFlow · Invoice operations</p>
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-black/95 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#111318]/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#005eff] text-sm font-black text-white">

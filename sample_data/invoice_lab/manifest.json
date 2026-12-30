@@ -1,0 +1,3425 @@
+{
+  "dataset": "ledgerflow-invoice-lab",
+  "version": 1,
+  "generator": "scripts/generate_invoice_dataset.py",
+  "seed": 20261230,
+  "case_count": 63,
+  "counts": {
+    "demo": 14,
+    "sequences": 8,
+    "regression": 35,
+    "errors": 6
+  },
+  "notes": [
+    "Synthetic PDFs only; no real customer data.",
+    "Each case lists the expected finding codes for its run.",
+    "Reset the database before cases marked requires_clean_db=true and before each sequence.",
+    "The oversized_upload.pdf error fixture exceeds the application's 10 MB upload limit."
+  ],
+  "cases": [
+    {
+      "id": "demo_happy_classic",
+      "filename": "01_happy_classic_tax_invoice.pdf",
+      "path": "demo/01_happy_classic_tax_invoice.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 1,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "happy_path",
+        "clean_text",
+        "classic_grid"
+      ],
+      "sha256": "a788a12469732af62c5904a79a9a0399ba6e0e9eb6442274cad571502b64a2ec",
+      "size_bytes": 8418,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-001",
+          "amount": "7316.00"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-DEMO-1001",
+          "invoice_date": "2026-03-15",
+          "due_date": "2026-04-14",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "6200.00",
+          "tax_amount": "1116.00",
+          "total_amount": "7316.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "20",
+              "unit_price": "250.00",
+              "total": "5000.00"
+            },
+            {
+              "description": "Black Gel Pens (Pack of 10)",
+              "quantity": "10",
+              "unit_price": "120.00",
+              "total": "1200.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_happy_modern",
+      "filename": "02_happy_modern_invoice.pdf",
+      "path": "demo/02_happy_modern_invoice.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 2,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "happy_path",
+        "clean_text",
+        "modern_minimal"
+      ],
+      "sha256": "a022b7c3e840052488835c96c83131d85ad46912e6833399dcb8022196790c1b",
+      "size_bytes": 7888,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-002",
+          "amount": "23600.00"
+        },
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-DEMO-1002",
+          "invoice_date": "2026-03-16",
+          "due_date": "2026-04-15",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "20000.00",
+          "tax_amount": "3600.00",
+          "total_amount": "23600.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "10",
+              "unit_price": "1250.00",
+              "total": "12500.00"
+            },
+            {
+              "description": "Hydraulic Hose 1/2 inch",
+              "quantity": "5",
+              "unit_price": "1500.00",
+              "total": "7500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_clean_scan",
+      "filename": "03_clean_scan_split_invoice.pdf",
+      "path": "demo/03_clean_scan_split_invoice.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 3,
+      "sequence": null,
+      "template": "split_blocks+clean_scan",
+      "scan": "clean",
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "happy_path",
+        "scanned",
+        "ocr",
+        "split_blocks"
+      ],
+      "sha256": "dd692146c4af78734e723341cef2cb0a35b9b3cd7e0c37bb9956803138df4553",
+      "size_bytes": 110469,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-002",
+          "amount": "9440.00"
+        },
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-DEMO-1003",
+          "invoice_date": "2026-03-17",
+          "due_date": "2026-04-16",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "8000.00",
+          "tax_amount": "1440.00",
+          "total_amount": "9440.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "4",
+              "unit_price": "1250.00",
+              "total": "5000.00"
+            },
+            {
+              "description": "Hydraulic Hose 1/2 inch",
+              "quantity": "2",
+              "unit_price": "1500.00",
+              "total": "3000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_price_variance",
+      "filename": "04_price_variance_review.pdf",
+      "path": "demo/04_price_variance_review.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 4,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "tolerance",
+        "overrideable"
+      ],
+      "sha256": "3d8c72b49c51f207787db16b8125292bfb2c561c508422616ab8ae99ec122a23",
+      "size_bytes": 6951,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "UNIT_PRICE_VARIANCE"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-DEMO-1004",
+          "invoice_date": "2026-03-18",
+          "due_date": "2026-04-17",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "2600.00",
+          "tax_amount": "468.00",
+          "total_amount": "3068.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "10",
+              "unit_price": "260.00",
+              "total": "2600.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_amount_mismatch",
+      "filename": "05_amount_mismatch_review.pdf",
+      "path": "demo/05_amount_mismatch_review.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 5,
+      "sequence": null,
+      "template": "dense_retail",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "arithmetic",
+        "dense_retail"
+      ],
+      "sha256": "684689a644e5153caeee518aa2ab150cdd1b3b557f9111ca5e9d34c605ca7161",
+      "size_bytes": 9611,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "SUBTOTAL_LINE_SUM_MISMATCH"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-DEMO-1005",
+          "invoice_date": "2026-03-19",
+          "due_date": "2026-04-18",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "3200.00",
+          "tax_amount": "576.00",
+          "total_amount": "3776.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "10",
+              "unit_price": "250.00",
+              "total": "2500.00"
+            },
+            {
+              "description": "Black Gel Pens (Pack of 10)",
+              "quantity": "5",
+              "unit_price": "120.00",
+              "total": "600.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_tax_mismatch",
+      "filename": "06_tax_rate_mismatch_review.pdf",
+      "path": "demo/06_tax_rate_mismatch_review.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 6,
+      "sequence": null,
+      "template": "utility_bill",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "tax_mismatch",
+        "utility_bill",
+        "date_dmy_slash"
+      ],
+      "sha256": "0b12b854dd4b53f490b78fa0b919158bb0d8ced33384bf744cb3f44836322b23",
+      "size_bytes": 7990,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "TAX_RATE_MISMATCH"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-DEMO-1006",
+          "invoice_date": "2026-03-20",
+          "due_date": "2026-04-19",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "2500.00",
+          "tax_amount": "900.00",
+          "total_amount": "3400.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "2",
+              "unit_price": "1250.00",
+              "total": "2500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_missing_invoice_number",
+      "filename": "07_missing_invoice_number.pdf",
+      "path": "demo/07_missing_invoice_number.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 7,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "missing_info"
+      ],
+      "sha256": "8a20ccb43e7f4a69687826517cfa58e5181754ce3bace923dc9e3131cefcc2fc",
+      "size_bytes": 7489,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "MISSING_INVOICE_NUMBER"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": null,
+          "invoice_date": "2026-03-21",
+          "due_date": "2026-04-20",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "1490.00",
+          "tax_amount": "268.20",
+          "total_amount": "1758.20",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "5",
+              "unit_price": "250.00",
+              "total": "1250.00"
+            },
+            {
+              "description": "Black Gel Pens (Pack of 10)",
+              "quantity": "2",
+              "unit_price": "120.00",
+              "total": "240.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_ambiguous_po",
+      "filename": "08_missing_po_ambiguous.pdf",
+      "path": "demo/08_missing_po_ambiguous.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 8,
+      "sequence": null,
+      "template": "split_blocks",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "missing_info",
+        "po_inference",
+        "split_blocks"
+      ],
+      "sha256": "eeb08b9279c41f449f9f81639d3b07039402f9f3841e5acb91fc8cbecd220b96",
+      "size_bytes": 6282,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "PO_AMBIGUOUS"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-DEMO-1008",
+          "invoice_date": "2026-03-22",
+          "due_date": "2026-04-21",
+          "po_number": null,
+          "currency": "INR",
+          "subtotal": "1000.00",
+          "tax_amount": "180.00",
+          "total_amount": "1180.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "4",
+              "unit_price": "250.00",
+              "total": "1000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_unknown_vendor",
+      "filename": "09_unknown_vendor.pdf",
+      "path": "demo/09_unknown_vendor.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 9,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "vendor",
+        "unknown_vendor"
+      ],
+      "sha256": "44a69b097b98f20058de09e29c79350e1ea44b30c4d011f37cb313eeb3f2064d",
+      "size_bytes": 6557,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "UNKNOWN_VENDOR",
+          "PO_NOT_IDENTIFIED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Northstar Office Interiors",
+          "vendor_tax_id": "27AAACN7788K1Z4",
+          "invoice_number": "LFD-DEMO-1009",
+          "invoice_date": "2026-03-23",
+          "due_date": "2026-04-22",
+          "po_number": null,
+          "currency": "INR",
+          "subtotal": "18000.00",
+          "tax_amount": "3240.00",
+          "total_amount": "21240.00",
+          "line_items": [
+            {
+              "description": "Modular Desk Unit",
+              "quantity": "1",
+              "unit_price": "18000.00",
+              "total": "18000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_unapproved_vendor",
+      "filename": "10_unapproved_vendor_quickfix.pdf",
+      "path": "demo/10_unapproved_vendor_quickfix.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 10,
+      "sequence": null,
+      "template": "legacy_mono",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "vendor",
+        "unapproved_vendor",
+        "legacy_mono"
+      ],
+      "sha256": "0b0073dd87a5dbedaa5e8e04b0bf9b2f23d7512a60697cae8f0901b730def809",
+      "size_bytes": 6782,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "VENDOR_NOT_APPROVED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "QuickFix Traders",
+          "vendor_tax_id": "07AAQCF9012L1Z8",
+          "invoice_number": "LFD-DEMO-1010",
+          "invoice_date": "2026-03-24",
+          "due_date": "2026-04-23",
+          "po_number": "PO-2026-006",
+          "currency": "INR",
+          "subtotal": "2000.00",
+          "tax_amount": "360.00",
+          "total_amount": "2360.00",
+          "line_items": [
+            {
+              "description": "Cleaning Consumables",
+              "quantity": "2",
+              "unit_price": "1000.00",
+              "total": "2000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_closed_po",
+      "filename": "11_closed_po_horizon.pdf",
+      "path": "demo/11_closed_po_horizon.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 11,
+      "sequence": null,
+      "template": "service_invoice",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "po",
+        "closed_po",
+        "service_invoice"
+      ],
+      "sha256": "8605ed6ef2470668ef847435f3a330071f50f14b05e521d5b5926abc6644cdae",
+      "size_bytes": 7890,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "PO_NOT_APPROVED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-DEMO-1011",
+          "invoice_date": "2026-03-25",
+          "due_date": "2026-04-24",
+          "po_number": "PO-2026-007",
+          "currency": "INR",
+          "subtotal": "3000.00",
+          "tax_amount": "540.00",
+          "total_amount": "3540.00",
+          "line_items": [
+            {
+              "description": "Safety Gloves (Pack of 12)",
+              "quantity": "5",
+              "unit_price": "600.00",
+              "total": "3000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_multipage",
+      "filename": "12_multipage_invoice.pdf",
+      "path": "demo/12_multipage_invoice.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 12,
+      "sequence": null,
+      "template": "multipage",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "happy_path",
+        "multipage",
+        "layout"
+      ],
+      "sha256": "fa1e7221bee250ebf584cef7e7653634c1e24f43435608be873c6b5442a4e2f9",
+      "size_bytes": 10157,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-002",
+          "amount": "15930.00"
+        },
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-DEMO-1012",
+          "invoice_date": "2026-03-26",
+          "due_date": "2026-04-25",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "13500.00",
+          "tax_amount": "2430.00",
+          "total_amount": "15930.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "6",
+              "unit_price": "1250.00",
+              "total": "7500.00"
+            },
+            {
+              "description": "Hydraulic Hose 1/2 inch",
+              "quantity": "4",
+              "unit_price": "1500.00",
+              "total": "6000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_degraded_scan",
+      "filename": "13_degraded_scan_sunrise.pdf",
+      "path": "demo/13_degraded_scan_sunrise.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 13,
+      "sequence": null,
+      "template": "classic_grid+degraded_scan",
+      "scan": "degraded",
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "happy_path",
+        "scanned",
+        "ocr",
+        "degraded_scan"
+      ],
+      "sha256": "f79e926c00de870a342edec52f16c5c160b726fed04d5feccd3c2e415d2557d0",
+      "size_bytes": 206615,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-001",
+          "amount": "2336.40"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-DEMO-1013",
+          "invoice_date": "2026-03-27",
+          "due_date": "2026-04-26",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "1980.00",
+          "tax_amount": "356.40",
+          "total_amount": "2336.40",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "6",
+              "unit_price": "250.00",
+              "total": "1500.00"
+            },
+            {
+              "description": "Black Gel Pens (Pack of 10)",
+              "quantity": "4",
+              "unit_price": "120.00",
+              "total": "480.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "demo_inferred_po",
+      "filename": "14_missing_po_inferred_horizon.pdf",
+      "path": "demo/14_missing_po_inferred_horizon.pdf",
+      "pack": "demo",
+      "subdir": "demo",
+      "order": 14,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "po_inference",
+        "info_only"
+      ],
+      "sha256": "d9f88f5b8d84562483de622f6d763bf5b5b278a6aa5194263bd9f1da781d45ee",
+      "size_bytes": 6575,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [
+          "PO_INFERRED"
+        ],
+        "po_consumption": {
+          "po_number": "PO-2026-002",
+          "amount": "2950.00"
+        },
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-DEMO-1014",
+          "invoice_date": "2026-03-28",
+          "due_date": "2026-04-27",
+          "po_number": null,
+          "currency": "INR",
+          "subtotal": "2500.00",
+          "tax_amount": "450.00",
+          "total_amount": "2950.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "2",
+              "unit_price": "1250.00",
+              "total": "2500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "duplicate_base",
+      "filename": "01_base_invoice.pdf",
+      "path": "sequences/duplicate_pair/01_base_invoice.pdf",
+      "pack": "sequences",
+      "subdir": "sequences/duplicate_pair",
+      "order": 1,
+      "sequence": "duplicate_pair",
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "sequence",
+        "duplicate"
+      ],
+      "sha256": "9d5253ebf8313861c09540ffcfc60587ee644ef7ccc772c0da12bb253d961a40",
+      "size_bytes": 7048,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-001",
+          "amount": "1180.00"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-DUP-9001",
+          "invoice_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "1000.00",
+          "tax_amount": "180.00",
+          "total_amount": "1180.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "4",
+              "unit_price": "250.00",
+              "total": "1000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "duplicate_number",
+      "filename": "02_duplicate_invoice_number.pdf",
+      "path": "sequences/duplicate_pair/02_duplicate_invoice_number.pdf",
+      "pack": "sequences",
+      "subdir": "sequences/duplicate_pair",
+      "order": 2,
+      "sequence": "duplicate_pair",
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "sequence",
+        "duplicate",
+        "duplicate_number"
+      ],
+      "sha256": "6dbf34148cecc3ecc5f31b632c231f2cf4f4ad0688f702414762de4b73c12bad",
+      "size_bytes": 6932,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "DUPLICATE_INVOICE_NUMBER"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-DUP-9001",
+          "invoice_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "1000.00",
+          "tax_amount": "180.00",
+          "total_amount": "1180.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "4",
+              "unit_price": "250.00",
+              "total": "1000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": false,
+        "depends_on": [
+          "duplicate_base"
+        ],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "duplicate_exact_file",
+      "filename": "03_exact_file_copy.pdf",
+      "path": "sequences/duplicate_pair/03_exact_file_copy.pdf",
+      "pack": "sequences",
+      "subdir": "sequences/duplicate_pair",
+      "order": 3,
+      "sequence": "duplicate_pair",
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "sequence",
+        "duplicate",
+        "duplicate_file"
+      ],
+      "sha256": "9d5253ebf8313861c09540ffcfc60587ee644ef7ccc772c0da12bb253d961a40",
+      "size_bytes": 7048,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "DUPLICATE_FILE",
+          "DUPLICATE_INVOICE_NUMBER"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-DUP-9001",
+          "invoice_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "1000.00",
+          "tax_amount": "180.00",
+          "total_amount": "1180.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "4",
+              "unit_price": "250.00",
+              "total": "1000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": false,
+        "depends_on": [
+          "duplicate_base",
+          "duplicate_number"
+        ],
+        "source_case_id": "duplicate_base"
+      }
+    },
+    {
+      "id": "fuzzy_base",
+      "filename": "01_base_invoice.pdf",
+      "path": "sequences/fuzzy_duplicate/01_base_invoice.pdf",
+      "pack": "sequences",
+      "subdir": "sequences/fuzzy_duplicate",
+      "order": 1,
+      "sequence": "fuzzy_duplicate",
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "sequence",
+        "fuzzy_duplicate"
+      ],
+      "sha256": "7cf4d2d13720f7e8c1581d04ed1c565da3076d41e7440b716d592cf72e2e4d6f",
+      "size_bytes": 7060,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-001",
+          "amount": "1475.00"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-FUZZ-7001",
+          "invoice_date": "2026-04-10",
+          "due_date": "2026-05-10",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "1250.00",
+          "tax_amount": "225.00",
+          "total_amount": "1475.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "5",
+              "unit_price": "250.00",
+              "total": "1250.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "fuzzy_potential",
+      "filename": "02_potential_duplicate.pdf",
+      "path": "sequences/fuzzy_duplicate/02_potential_duplicate.pdf",
+      "pack": "sequences",
+      "subdir": "sequences/fuzzy_duplicate",
+      "order": 2,
+      "sequence": "fuzzy_duplicate",
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "sequence",
+        "fuzzy_duplicate",
+        "review"
+      ],
+      "sha256": "f7042462f8c4cd1dde2529416936ea0b547beae86482aac4c0735560fcad2933",
+      "size_bytes": 6952,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "POTENTIAL_DUPLICATE"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-FUZZ-7002",
+          "invoice_date": "2026-04-10",
+          "due_date": "2026-05-10",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "1250.00",
+          "tax_amount": "225.00",
+          "total_amount": "1475.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "5",
+              "unit_price": "250.00",
+              "total": "1250.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": false,
+        "depends_on": [
+          "fuzzy_base"
+        ],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "split_po_30k",
+      "filename": "01_service_invoice_30k.pdf",
+      "path": "sequences/split_po_100k/01_service_invoice_30k.pdf",
+      "pack": "sequences",
+      "subdir": "sequences/split_po_100k",
+      "order": 1,
+      "sequence": "split_po_100k",
+      "template": "service_invoice",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "sequence",
+        "split_po",
+        "cumulative_consumption"
+      ],
+      "sha256": "615830aa394aec121e104714f4697a91361721d5787add79d078171917d2f280",
+      "size_bytes": 7863,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-100",
+          "amount": "30000.00"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-SEQ-3001",
+          "invoice_date": "2026-04-01",
+          "due_date": "2026-05-01",
+          "po_number": "PO-2026-100",
+          "currency": "INR",
+          "subtotal": "30000.00",
+          "tax_amount": "0.00",
+          "total_amount": "30000.00",
+          "line_items": [
+            {
+              "description": "Annual Maintenance Services",
+              "quantity": "30",
+              "unit_price": "1000.00",
+              "total": "30000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "split_po_40k",
+      "filename": "02_service_invoice_40k.pdf",
+      "path": "sequences/split_po_100k/02_service_invoice_40k.pdf",
+      "pack": "sequences",
+      "subdir": "sequences/split_po_100k",
+      "order": 2,
+      "sequence": "split_po_100k",
+      "template": "service_invoice",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "sequence",
+        "split_po",
+        "cumulative_consumption"
+      ],
+      "sha256": "df4df5e6ed68a41e2a637e5b3aabab40da04a000df22cba6d3e61997822b49be",
+      "size_bytes": 7863,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-100",
+          "amount": "40000.00"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-SEQ-3002",
+          "invoice_date": "2026-04-01",
+          "due_date": "2026-05-01",
+          "po_number": "PO-2026-100",
+          "currency": "INR",
+          "subtotal": "40000.00",
+          "tax_amount": "0.00",
+          "total_amount": "40000.00",
+          "line_items": [
+            {
+              "description": "Annual Maintenance Services",
+              "quantity": "40",
+              "unit_price": "1000.00",
+              "total": "40000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": false,
+        "depends_on": [
+          "split_po_30k"
+        ],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "split_po_50k",
+      "filename": "03_service_invoice_50k.pdf",
+      "path": "sequences/split_po_100k/03_service_invoice_50k.pdf",
+      "pack": "sequences",
+      "subdir": "sequences/split_po_100k",
+      "order": 3,
+      "sequence": "split_po_100k",
+      "template": "service_invoice",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "sequence",
+        "split_po",
+        "cumulative_consumption"
+      ],
+      "sha256": "9bff57636ed39702edf7e1fee0a2df3223e7ba242df5c237fe601aefe5a12003",
+      "size_bytes": 7863,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "PO_BALANCE_EXCEEDED",
+          "PO_LINE_QUANTITY_EXCEEDED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-SEQ-3003",
+          "invoice_date": "2026-04-01",
+          "due_date": "2026-05-01",
+          "po_number": "PO-2026-100",
+          "currency": "INR",
+          "subtotal": "50000.00",
+          "tax_amount": "0.00",
+          "total_amount": "50000.00",
+          "line_items": [
+            {
+              "description": "Annual Maintenance Services",
+              "quantity": "50",
+              "unit_price": "1000.00",
+              "total": "50000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": false,
+        "depends_on": [
+          "split_po_40k"
+        ],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_date_dmy_slash",
+      "filename": "01_date_dmy_slash.pdf",
+      "path": "regression/01_date_dmy_slash.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 1,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "format",
+        "date",
+        "dmy_slash"
+      ],
+      "sha256": "6667cb0050a413e50e2c3cbe8ec336a852a07bdf58c55785738fba5534b74876",
+      "size_bytes": 7034,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-001",
+          "amount": "885.00"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-001",
+          "invoice_date": "2026-03-15",
+          "due_date": "2026-04-14",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "750.00",
+          "tax_amount": "135.00",
+          "total_amount": "885.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "3",
+              "unit_price": "250.00",
+              "total": "750.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_date_iso",
+      "filename": "02_date_iso.pdf",
+      "path": "regression/02_date_iso.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 2,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "format",
+        "date",
+        "iso"
+      ],
+      "sha256": "2a7443297d3f720439c6d7659e080403b8d34fb89d11d9091be5357e63c0b008",
+      "size_bytes": 6942,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-002",
+          "amount": "1475.00"
+        },
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-REG-002",
+          "invoice_date": "2026-03-16",
+          "due_date": "2026-04-15",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "1250.00",
+          "tax_amount": "225.00",
+          "total_amount": "1475.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "1",
+              "unit_price": "1250.00",
+              "total": "1250.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_date_mdy_short",
+      "filename": "03_date_mdy_short.pdf",
+      "path": "regression/03_date_mdy_short.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 3,
+      "sequence": null,
+      "template": "utility_bill",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "format",
+        "date",
+        "mdy_short",
+        "utility_bill"
+      ],
+      "sha256": "79a7ca606dc210eb2bf1ce54965ea061d7582532930a46064ffe6187a46502d9",
+      "size_bytes": 7989,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-004",
+          "amount": "53100.00"
+        },
+        "extraction": {
+          "vendor_name": "Apex Facility Services LLP",
+          "vendor_tax_id": "29AAEFA3456M1Z1",
+          "invoice_number": "LFD-REG-003",
+          "invoice_date": "2026-03-17",
+          "due_date": "2026-04-16",
+          "po_number": "PO-2026-004",
+          "currency": "INR",
+          "subtotal": "45000.00",
+          "tax_amount": "8100.00",
+          "total_amount": "53100.00",
+          "line_items": [
+            {
+              "description": "Office Cleaning - December 2026",
+              "quantity": "1",
+              "unit_price": "45000.00",
+              "total": "45000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_modern_wrapped_description",
+      "filename": "04_wrapped_description.pdf",
+      "path": "regression/04_wrapped_description.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 4,
+      "sequence": null,
+      "template": "split_blocks",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "layout",
+        "wrapped_description",
+        "split_blocks"
+      ],
+      "sha256": "885bfff14d6261c07fff5c973bb91da2f78bd8c4b3016630695c9b94f8636606",
+      "size_bytes": 6672,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-004",
+          "amount": "53100.00"
+        },
+        "extraction": {
+          "vendor_name": "Apex Facility Services LLP",
+          "vendor_tax_id": "29AAEFA3456M1Z1",
+          "invoice_number": "LFD-REG-004",
+          "invoice_date": "2026-03-18",
+          "due_date": "2026-04-17",
+          "po_number": "PO-2026-004",
+          "currency": "INR",
+          "subtotal": "45000.00",
+          "tax_amount": "8100.00",
+          "total_amount": "53100.00",
+          "line_items": [
+            {
+              "description": "Office Cleaning - December 2026",
+              "quantity": "1",
+              "unit_price": "45000.00",
+              "total": "45000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_dense_retail",
+      "filename": "05_dense_retail_letter.pdf",
+      "path": "regression/05_dense_retail_letter.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 5,
+      "sequence": null,
+      "template": "dense_retail",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "layout",
+        "dense_retail",
+        "Letter"
+      ],
+      "sha256": "808660bca1ec6f96de3d04f49f3d5385e7a017c8e51dc974960108adf2964b3e",
+      "size_bytes": 9621,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-002",
+          "amount": "7965.00"
+        },
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-REG-005",
+          "invoice_date": "2026-03-19",
+          "due_date": "2026-04-18",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "6750.00",
+          "tax_amount": "1215.00",
+          "total_amount": "7965.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "3",
+              "unit_price": "1250.00",
+              "total": "3750.00"
+            },
+            {
+              "description": "Hydraulic Hose 1/2 inch",
+              "quantity": "2",
+              "unit_price": "1500.00",
+              "total": "3000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_service_apex",
+      "filename": "06_service_invoice_apex.pdf",
+      "path": "regression/06_service_invoice_apex.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 6,
+      "sequence": null,
+      "template": "service_invoice",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "layout",
+        "service_invoice"
+      ],
+      "sha256": "308e4f7735e27e120cbaa319e3d8e2883bab1adaf00a59e22c08dc446294bf77",
+      "size_bytes": 7886,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-004",
+          "amount": "53100.00"
+        },
+        "extraction": {
+          "vendor_name": "Apex Facility Services LLP",
+          "vendor_tax_id": "29AAEFA3456M1Z1",
+          "invoice_number": "LFD-REG-006",
+          "invoice_date": "2026-03-20",
+          "due_date": "2026-04-19",
+          "po_number": "PO-2026-004",
+          "currency": "INR",
+          "subtotal": "45000.00",
+          "tax_amount": "8100.00",
+          "total_amount": "53100.00",
+          "line_items": [
+            {
+              "description": "Office Cleaning - December 2026",
+              "quantity": "1",
+              "unit_price": "45000.00",
+              "total": "45000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_legacy_indian",
+      "filename": "07_legacy_indian_numbering.pdf",
+      "path": "regression/07_legacy_indian_numbering.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 7,
+      "sequence": null,
+      "template": "legacy_mono",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "layout",
+        "legacy_mono",
+        "indian_numbering"
+      ],
+      "sha256": "b401548b083b91d89aeb754cddc6315b5b233cbca6753cf93f7caa6794922007",
+      "size_bytes": 6811,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-100",
+          "amount": "100000.00"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-007",
+          "invoice_date": "2026-03-21",
+          "due_date": "2026-04-20",
+          "po_number": "PO-2026-100",
+          "currency": "INR",
+          "subtotal": "100000.00",
+          "tax_amount": "0.00",
+          "total_amount": "100000.00",
+          "line_items": [
+            {
+              "description": "Annual Maintenance Services",
+              "quantity": "100",
+              "unit_price": "1000.00",
+              "total": "100000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_utility_apex",
+      "filename": "08_utility_bill_apex.pdf",
+      "path": "regression/08_utility_bill_apex.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 8,
+      "sequence": null,
+      "template": "utility_bill",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "layout",
+        "utility_bill"
+      ],
+      "sha256": "3c4973cbaf6b1ad6df353023ac9f9e65c501bef32858300661a3aafb9cd9364c",
+      "size_bytes": 7991,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-004",
+          "amount": "53100.00"
+        },
+        "extraction": {
+          "vendor_name": "Apex Facility Services LLP",
+          "vendor_tax_id": "29AAEFA3456M1Z1",
+          "invoice_number": "LFD-REG-008",
+          "invoice_date": "2026-03-22",
+          "due_date": "2026-04-21",
+          "po_number": "PO-2026-004",
+          "currency": "INR",
+          "subtotal": "45000.00",
+          "tax_amount": "8100.00",
+          "total_amount": "53100.00",
+          "line_items": [
+            {
+              "description": "Office Cleaning - December 2026",
+              "quantity": "1",
+              "unit_price": "45000.00",
+              "total": "45000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_tax_vat",
+      "filename": "09_tax_label_vat.pdf",
+      "path": "regression/09_tax_label_vat.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 9,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "format",
+        "tax_label",
+        "VAT"
+      ],
+      "sha256": "62bc49222ab34759cf6811707a88d97a61f4a9c995dfc87387db413b57ccbe97",
+      "size_bytes": 7038,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-001",
+          "amount": "590.00"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-009",
+          "invoice_date": "2026-03-23",
+          "due_date": "2026-04-22",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_tax_sales",
+      "filename": "10_tax_label_sales_tax.pdf",
+      "path": "regression/10_tax_label_sales_tax.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 10,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "format",
+        "tax_label",
+        "sales_tax"
+      ],
+      "sha256": "2bf3ba3844d9955309ed851a4aff72790577e129668c1f9387663c2b59aba08e",
+      "size_bytes": 6967,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-002",
+          "amount": "2950.00"
+        },
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-REG-010",
+          "invoice_date": "2026-03-24",
+          "due_date": "2026-04-23",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "2500.00",
+          "tax_amount": "450.00",
+          "total_amount": "2950.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "2",
+              "unit_price": "1250.00",
+              "total": "2500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_currency_usd",
+      "filename": "11_currency_mismatch_usd.pdf",
+      "path": "regression/11_currency_mismatch_usd.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 11,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "USD",
+      "tags": [
+        "edge_case",
+        "currency",
+        "currency_mismatch"
+      ],
+      "sha256": "0e3c250f103e3f4ad2ec917f69fb2c0177d8763c115992c8f4cb6e90575de8ae",
+      "size_bytes": 7043,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "PO_CURRENCY_MISMATCH"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-011",
+          "invoice_date": "2026-03-25",
+          "due_date": "2026-04-24",
+          "po_number": "PO-2026-001",
+          "currency": "USD",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_currency_eur_unknown",
+      "filename": "12_unknown_vendor_eur.pdf",
+      "path": "regression/12_unknown_vendor_eur.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 12,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "EUR",
+      "tags": [
+        "edge_case",
+        "currency",
+        "EUR",
+        "unknown_vendor"
+      ],
+      "sha256": "c745af35c36dbc91e6848521772e585dcd3d3f808ff8f6734ee1a2243bbe0286",
+      "size_bytes": 6525,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "UNKNOWN_VENDOR",
+          "PO_NOT_IDENTIFIED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Helios Energy Services",
+          "vendor_tax_id": "27AAHES1234E1Z9",
+          "invoice_number": "LFD-REG-012",
+          "invoice_date": "2026-03-26",
+          "due_date": "2026-04-25",
+          "po_number": null,
+          "currency": "EUR",
+          "subtotal": "1000.00",
+          "tax_amount": "190.00",
+          "total_amount": "1190.00",
+          "line_items": [
+            {
+              "description": "Energy Supply",
+              "quantity": "1",
+              "unit_price": "1000.00",
+              "total": "1000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_vendor_name_variant",
+      "filename": "13_vendor_name_variant.pdf",
+      "path": "regression/13_vendor_name_variant.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 13,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "vendor",
+        "name_variant"
+      ],
+      "sha256": "b06566b41af3039f5b08865eef97e6a167ec1fb9ad44d2fff7916b9645f99ae2",
+      "size_bytes": 7034,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [
+          "VENDOR_NAME_VARIATION"
+        ],
+        "po_consumption": {
+          "po_number": "PO-2026-001",
+          "amount": "590.00"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supply Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-013",
+          "invoice_date": "2026-03-27",
+          "due_date": "2026-04-26",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_vendor_tax_conflict",
+      "filename": "14_vendor_tax_conflict.pdf",
+      "path": "regression/14_vendor_tax_conflict.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 14,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "vendor",
+        "tax_conflict"
+      ],
+      "sha256": "9030d45f20a81cd630508f31201f20663ec1ed6842336f987958511c3588ff02",
+      "size_bytes": 7040,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "VENDOR_IDENTITY_CONFLICT",
+          "PO_VENDOR_UNVERIFIED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-REG-014",
+          "invoice_date": "2026-03-28",
+          "due_date": "2026-04-27",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_vendor_unknown_tax",
+      "filename": "15_vendor_unknown_tax_id.pdf",
+      "path": "regression/15_vendor_unknown_tax_id.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 15,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "vendor",
+        "tax_mismatch"
+      ],
+      "sha256": "9b9937bb506fcf1ae13838a7a6e813d548db8e043c4abb00e3e89f8338776f9e",
+      "size_bytes": 7035,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "VENDOR_TAX_ID_MISMATCH",
+          "PO_VENDOR_UNVERIFIED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AAACS9999F1Z9",
+          "invoice_number": "LFD-REG-015",
+          "invoice_date": "2026-03-29",
+          "due_date": "2026-04-28",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_vendor_fuzzy_no_tax",
+      "filename": "16_vendor_fuzzy_no_tax_id.pdf",
+      "path": "regression/16_vendor_fuzzy_no_tax_id.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 16,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "vendor",
+        "fuzzy_vendor"
+      ],
+      "sha256": "dd20adb8b70806370090b1bd53488f3d60b57843f67d7b35c890788abb4253c6",
+      "size_bytes": 6705,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "VENDOR_FUZZY_MATCH"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supply Pvt Ltd",
+          "vendor_tax_id": null,
+          "invoice_number": "LFD-REG-016",
+          "invoice_date": "2026-03-30",
+          "due_date": "2026-04-29",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_suspended_vendor",
+      "filename": "17_suspended_vendor_legacy.pdf",
+      "path": "regression/17_suspended_vendor_legacy.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 17,
+      "sequence": null,
+      "template": "service_invoice",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "vendor",
+        "suspended_vendor"
+      ],
+      "sha256": "276ec5f4bbbd2bba6ed1551979bf1a42bfbdfe5379d230da07b0f621d3610487",
+      "size_bytes": 7477,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "VENDOR_NOT_APPROVED",
+          "PO_NOT_IDENTIFIED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Legacy Print Solutions",
+          "vendor_tax_id": "33AABCL7777P1Z9",
+          "invoice_number": "LFD-REG-017",
+          "invoice_date": "2026-03-31",
+          "due_date": "2026-04-30",
+          "po_number": null,
+          "currency": "INR",
+          "subtotal": "5000.00",
+          "tax_amount": "900.00",
+          "total_amount": "5900.00",
+          "line_items": [
+            {
+              "description": "Printing Services",
+              "quantity": "1",
+              "unit_price": "5000.00",
+              "total": "5000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_po_not_found",
+      "filename": "18_po_not_found.pdf",
+      "path": "regression/18_po_not_found.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 18,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "po",
+        "not_found"
+      ],
+      "sha256": "dc385d68404ccf9a2fee78c2bd5b81d80bcc74a0b42f39e0e96bde7c2fce74ea",
+      "size_bytes": 7033,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "PO_NOT_FOUND"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-018",
+          "invoice_date": "2026-04-01",
+          "due_date": "2026-05-01",
+          "po_number": "PO-9999-999",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_po_vendor_mismatch",
+      "filename": "19_po_vendor_mismatch.pdf",
+      "path": "regression/19_po_vendor_mismatch.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 19,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "po",
+        "vendor_mismatch"
+      ],
+      "sha256": "13aeb8407e7f4ca96b2868e9e37783001b79df13e22b985a7341da60f0470d2a",
+      "size_bytes": 7036,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "PO_VENDOR_MISMATCH"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-019",
+          "invoice_date": "2026-04-02",
+          "due_date": "2026-05-02",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_line_not_on_po",
+      "filename": "20_line_item_not_on_po.pdf",
+      "path": "regression/20_line_item_not_on_po.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 20,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "reconciliation",
+        "unmatched_line"
+      ],
+      "sha256": "fbac5ec4e35d37ba3a182d20b12aac238664eb1a7eb388b65c76caef0b55c792",
+      "size_bytes": 7043,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "LINE_ITEM_NOT_ON_PO"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-020",
+          "invoice_date": "2026-04-03",
+          "due_date": "2026-05-03",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "Whiteboard Markers (Pack of 4)",
+              "quantity": "5",
+              "unit_price": "100.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_quantity_exceeded",
+      "filename": "21_quantity_exceeded.pdf",
+      "path": "regression/21_quantity_exceeded.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 21,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "reconciliation",
+        "quantity_exceeded"
+      ],
+      "sha256": "41beed376c04ed1b4a44e70f3584e1826b39049de5ca8057eb3e3304e40f9fd7",
+      "size_bytes": 7063,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "PO_LINE_QUANTITY_EXCEEDED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-021",
+          "invoice_date": "2026-04-04",
+          "due_date": "2026-05-04",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "27500.00",
+          "tax_amount": "4950.00",
+          "total_amount": "32450.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "110",
+              "unit_price": "250.00",
+              "total": "27500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_price_over_material",
+      "filename": "22_price_variance_material.pdf",
+      "path": "regression/22_price_variance_material.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 22,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "reconciliation",
+        "price_variance"
+      ],
+      "sha256": "1f0c6489416a85536cd90aebf8527e47b2da6c63be0a3ac0ff30f8937a2d3a3a",
+      "size_bytes": 7058,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "UNIT_PRICE_VARIANCE"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-022",
+          "invoice_date": "2026-04-05",
+          "due_date": "2026-05-05",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "2760.00",
+          "tax_amount": "496.80",
+          "total_amount": "3256.80",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "10",
+              "unit_price": "276.00",
+              "total": "2760.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_total_mismatch",
+      "filename": "23_invoice_total_mismatch.pdf",
+      "path": "regression/23_invoice_total_mismatch.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 23,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "validation",
+        "total_mismatch"
+      ],
+      "sha256": "2655d72467061f0e36130a946fe1f9e0370f18b4bce43c2f7d2df8c8d6563a68",
+      "size_bytes": 6941,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "INVOICE_TOTAL_MISMATCH"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-REG-023",
+          "invoice_date": "2026-04-06",
+          "due_date": "2026-05-06",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "2500.00",
+          "tax_amount": "450.00",
+          "total_amount": "3000.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "2",
+              "unit_price": "1250.00",
+              "total": "2500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_line_total_mismatch",
+      "filename": "24_line_total_mismatch.pdf",
+      "path": "regression/24_line_total_mismatch.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 24,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "validation",
+        "line_total_mismatch"
+      ],
+      "sha256": "d022ab1d41aa9f042d2a799da2ec5f7f7b57d5f5bfa6a368b110ca536ad13f1d",
+      "size_bytes": 7039,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "LINE_TOTAL_MISMATCH"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-024",
+          "invoice_date": "2026-04-07",
+          "due_date": "2026-05-07",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "550.00",
+          "tax_amount": "99.00",
+          "total_amount": "649.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "550.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_missing_tax",
+      "filename": "25_missing_tax_amount.pdf",
+      "path": "regression/25_missing_tax_amount.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 25,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "missing_info",
+        "missing_tax"
+      ],
+      "sha256": "e0e9dea80336b853d837d3a64d85bdff7b7f95cd7046fe6c0f54110f36e68aa3",
+      "size_bytes": 6650,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "MISSING_TAX_AMOUNT"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-025",
+          "invoice_date": "2026-04-08",
+          "due_date": "2026-05-08",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": null,
+          "total_amount": "500.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_missing_total",
+      "filename": "26_missing_total_amount.pdf",
+      "path": "regression/26_missing_total_amount.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 26,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "missing_info",
+        "missing_total"
+      ],
+      "sha256": "4f5b270085d48699172955b53baa098ce02171d3262b71b168ecd94a1ae716ab",
+      "size_bytes": 6562,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "MISSING_TOTAL_AMOUNT"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-REG-026",
+          "invoice_date": "2026-04-09",
+          "due_date": "2026-05-09",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "2500.00",
+          "tax_amount": "450.00",
+          "total_amount": null,
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "2",
+              "unit_price": "1250.00",
+              "total": "2500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_missing_date",
+      "filename": "27_missing_invoice_date.pdf",
+      "path": "regression/27_missing_invoice_date.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 27,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "missing_info",
+        "missing_date"
+      ],
+      "sha256": "20841e055335273bbefd7c778d79a90cce35187ce745d2a44588cb8a70b730f2",
+      "size_bytes": 6813,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "MISSING_INVOICE_DATE"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-027",
+          "invoice_date": null,
+          "due_date": "2026-05-10",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_embedded_tax_total",
+      "filename": "28_tax_inclusive_total_only.pdf",
+      "path": "regression/28_tax_inclusive_total_only.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 28,
+      "sequence": null,
+      "template": "modern_minimal",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "tax_embedded",
+        "missing_info"
+      ],
+      "sha256": "7cc8d7c4864b461eb4a592c7d1e1e76398ae13708ecbaee7fbd1d9c9bc309ca3",
+      "size_bytes": 6181,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "MISSING_SUBTOTAL",
+          "MISSING_TAX_AMOUNT"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-028",
+          "invoice_date": "2026-04-11",
+          "due_date": "2026-05-11",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": null,
+          "tax_amount": null,
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_fallback_no_header",
+      "filename": "29_no_table_header_fallback.pdf",
+      "path": "regression/29_no_table_header_fallback.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 29,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "format",
+        "no_table_header",
+        "fallback_parser"
+      ],
+      "sha256": "ec86dbe274e2934787694810a43de0c7e2a87edf2010c4fab8aa92a7aed62257",
+      "size_bytes": 7367,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-001",
+          "amount": "1168.20"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-029",
+          "invoice_date": "2026-04-12",
+          "due_date": "2026-05-12",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "990.00",
+          "tax_amount": "178.20",
+          "total_amount": "1168.20",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "3",
+              "unit_price": "250.00",
+              "total": "750.00"
+            },
+            {
+              "description": "Black Gel Pens (Pack of 10)",
+              "quantity": "2",
+              "unit_price": "120.00",
+              "total": "240.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_missing_currency",
+      "filename": "30_missing_currency.pdf",
+      "path": "regression/30_missing_currency.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 30,
+      "sequence": null,
+      "template": "classic_grid",
+      "scan": null,
+      "error_kind": null,
+      "currency": null,
+      "tags": [
+        "edge_case",
+        "missing_info",
+        "missing_currency"
+      ],
+      "sha256": "1aa62ea1fa8b6c51c115cb6e0a1005ff124ed5ca0ccf106a504264e1b7a227e5",
+      "size_bytes": 6802,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "MISSING_CURRENCY",
+          "PO_CURRENCY_UNVERIFIED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-030",
+          "invoice_date": "2026-04-13",
+          "due_date": "2026-05-13",
+          "po_number": "PO-2026-001",
+          "currency": null,
+          "subtotal": "500.00",
+          "tax_amount": "90.00",
+          "total_amount": "590.00",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "2",
+              "unit_price": "250.00",
+              "total": "500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_po_balance_review",
+      "filename": "31_po_balance_review_boundary.pdf",
+      "path": "regression/31_po_balance_review_boundary.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 31,
+      "sequence": null,
+      "template": "service_invoice",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "reconciliation",
+        "balance_tolerance"
+      ],
+      "sha256": "304e52bb4951459df29f1f49ad32e2ca05a485e2dd55ba818e665440e7efb862",
+      "size_bytes": 7875,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "NEEDS_REVIEW",
+        "findings": [
+          "PO_BALANCE_EXCEEDED",
+          "PO_LINE_QUANTITY_EXCEEDED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-031",
+          "invoice_date": "2026-04-14",
+          "due_date": "2026-05-14",
+          "po_number": "PO-2026-100",
+          "currency": "INR",
+          "subtotal": "101000.00",
+          "tax_amount": "0.00",
+          "total_amount": "101000.00",
+          "line_items": [
+            {
+              "description": "Annual Maintenance Services",
+              "quantity": "101",
+              "unit_price": "1000.00",
+              "total": "101000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_po_balance_hard",
+      "filename": "32_po_balance_beyond_tolerance.pdf",
+      "path": "regression/32_po_balance_beyond_tolerance.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 32,
+      "sequence": null,
+      "template": "service_invoice",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "edge_case",
+        "reconciliation",
+        "balance_exceeded"
+      ],
+      "sha256": "9fdc4a87113c7377b63f2b02be3179c20059c4f0400ca9f38fe8590b3c8cb350",
+      "size_bytes": 7877,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "REJECTED",
+        "findings": [
+          "PO_BALANCE_EXCEEDED",
+          "PO_LINE_QUANTITY_EXCEEDED"
+        ],
+        "po_consumption": null,
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-032",
+          "invoice_date": "2026-04-15",
+          "due_date": "2026-05-15",
+          "po_number": "PO-2026-100",
+          "currency": "INR",
+          "subtotal": "103000.00",
+          "tax_amount": "0.00",
+          "total_amount": "103000.00",
+          "line_items": [
+            {
+              "description": "Annual Maintenance Services",
+              "quantity": "103",
+              "unit_price": "1000.00",
+              "total": "103000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_scan_dense_retail",
+      "filename": "33_scanned_dense_retail.pdf",
+      "path": "regression/33_scanned_dense_retail.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 33,
+      "sequence": null,
+      "template": "dense_retail+clean_scan",
+      "scan": "clean",
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "scanned",
+        "ocr",
+        "dense_retail",
+        "clean_scan"
+      ],
+      "sha256": "c128e1abdba3e57b1a649fdf119d3ba879320bf235ab15b53144b9c1ab6211e4",
+      "size_bytes": 102253,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-002",
+          "amount": "4720.00"
+        },
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-REG-033",
+          "invoice_date": "2026-04-16",
+          "due_date": "2026-05-16",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "4000.00",
+          "tax_amount": "720.00",
+          "total_amount": "4720.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "2",
+              "unit_price": "1250.00",
+              "total": "2500.00"
+            },
+            {
+              "description": "Hydraulic Hose 1/2 inch",
+              "quantity": "1",
+              "unit_price": "1500.00",
+              "total": "1500.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_scan_split_degraded",
+      "filename": "34_scanned_degraded_split.pdf",
+      "path": "regression/34_scanned_degraded_split.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 34,
+      "sequence": null,
+      "template": "split_blocks+degraded_scan",
+      "scan": "degraded",
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "scanned",
+        "ocr",
+        "degraded_scan",
+        "split_blocks"
+      ],
+      "sha256": "8f5645e80ee5e3020016ea2330e04e7b869680b9e5ecb89e93f07fddfc8a0815",
+      "size_bytes": 200966,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-001",
+          "amount": "1463.20"
+        },
+        "extraction": {
+          "vendor_name": "Sunrise Office Supplies Pvt Ltd",
+          "vendor_tax_id": "27AABCS1234F1Z5",
+          "invoice_number": "LFD-REG-034",
+          "invoice_date": "2026-04-17",
+          "due_date": "2026-05-17",
+          "po_number": "PO-2026-001",
+          "currency": "INR",
+          "subtotal": "1240.00",
+          "tax_amount": "223.20",
+          "total_amount": "1463.20",
+          "line_items": [
+            {
+              "description": "A4 Copy Paper (80 GSM)",
+              "quantity": "4",
+              "unit_price": "250.00",
+              "total": "1000.00"
+            },
+            {
+              "description": "Black Gel Pens (Pack of 10)",
+              "quantity": "2",
+              "unit_price": "120.00",
+              "total": "240.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "reg_multipage_service",
+      "filename": "35_multipage_service_invoice.pdf",
+      "path": "regression/35_multipage_service_invoice.pdf",
+      "pack": "regression",
+      "subdir": "regression",
+      "order": 35,
+      "sequence": null,
+      "template": "multipage",
+      "scan": null,
+      "error_kind": null,
+      "currency": "INR",
+      "tags": [
+        "layout",
+        "multipage"
+      ],
+      "sha256": "975fbac102ebaf2eb9615881cd6648b980928bf2942112989d62534a65c33434",
+      "size_bytes": 10155,
+      "expected": {
+        "run_status": "COMPLETED",
+        "decision": "APPROVED",
+        "findings": [],
+        "po_consumption": {
+          "po_number": "PO-2026-002",
+          "amount": "7965.00"
+        },
+        "extraction": {
+          "vendor_name": "Horizon Industrial Components Ltd",
+          "vendor_tax_id": "27AABCH5678K1Z2",
+          "invoice_number": "LFD-REG-035",
+          "invoice_date": "2026-04-18",
+          "due_date": "2026-05-18",
+          "po_number": "PO-2026-002",
+          "currency": "INR",
+          "subtotal": "6750.00",
+          "tax_amount": "1215.00",
+          "total_amount": "7965.00",
+          "line_items": [
+            {
+              "description": "Industrial Bearing 6204",
+              "quantity": "3",
+              "unit_price": "1250.00",
+              "total": "3750.00"
+            },
+            {
+              "description": "Hydraulic Hose 1/2 inch",
+              "quantity": "2",
+              "unit_price": "1500.00",
+              "total": "3000.00"
+            }
+          ]
+        },
+        "upload_error": null,
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": true,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "error_not_pdf",
+      "filename": "not_a_pdf.pdf",
+      "path": "errors/not_a_pdf.pdf",
+      "pack": "errors",
+      "subdir": "errors",
+      "order": 1,
+      "sequence": null,
+      "template": "error_fixture",
+      "scan": null,
+      "error_kind": "not_pdf",
+      "currency": null,
+      "tags": [
+        "errors",
+        "upload_validation"
+      ],
+      "sha256": "20c5833eab178ae666213519a092df0a99ba97a6b1a85d8db3d79ada737036ce",
+      "size_bytes": 46,
+      "expected": {
+        "run_status": "UPLOAD_REJECTED",
+        "decision": null,
+        "findings": [],
+        "po_consumption": null,
+        "extraction": null,
+        "upload_error": "INVALID_PDF",
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": false,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "error_empty",
+      "filename": "empty.pdf",
+      "path": "errors/empty.pdf",
+      "pack": "errors",
+      "subdir": "errors",
+      "order": 2,
+      "sequence": null,
+      "template": "error_fixture",
+      "scan": null,
+      "error_kind": "empty_pdf",
+      "currency": null,
+      "tags": [
+        "errors",
+        "upload_validation"
+      ],
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0,
+      "expected": {
+        "run_status": "UPLOAD_REJECTED",
+        "decision": null,
+        "findings": [],
+        "po_consumption": null,
+        "extraction": null,
+        "upload_error": "EMPTY_FILE",
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": false,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "error_oversized",
+      "filename": "oversized_upload.pdf",
+      "path": "errors/oversized_upload.pdf",
+      "pack": "errors",
+      "subdir": "errors",
+      "order": 3,
+      "sequence": null,
+      "template": "error_fixture",
+      "scan": null,
+      "error_kind": "oversized_pdf",
+      "currency": null,
+      "tags": [
+        "errors",
+        "upload_validation",
+        "large_file"
+      ],
+      "sha256": "027c0a0a031d2dc8379f573ee9ebdf9307f873ca9d91e03806342e6ee2e2bf5b",
+      "size_bytes": 10616832,
+      "expected": {
+        "run_status": "UPLOAD_REJECTED",
+        "decision": null,
+        "findings": [],
+        "po_consumption": null,
+        "extraction": null,
+        "upload_error": "FILE_TOO_LARGE",
+        "failure_stage": null,
+        "error_code": null,
+        "requires_clean_db": false,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "error_corrupt",
+      "filename": "corrupt_unreadable.pdf",
+      "path": "errors/corrupt_unreadable.pdf",
+      "pack": "errors",
+      "subdir": "errors",
+      "order": 4,
+      "sequence": null,
+      "template": "error_fixture",
+      "scan": null,
+      "error_kind": "corrupt_pdf",
+      "currency": null,
+      "tags": [
+        "errors",
+        "processing_failure"
+      ],
+      "sha256": "91258cb9f497148b96349f38baa0f0c0c302af5ca64f58e1fc13612b108c516e",
+      "size_bytes": 132,
+      "expected": {
+        "run_status": "FAILED",
+        "decision": null,
+        "findings": [
+          "EXTRACTION_FAILED"
+        ],
+        "po_consumption": null,
+        "extraction": null,
+        "upload_error": null,
+        "failure_stage": "extraction",
+        "error_code": "PDF_EMPTY",
+        "requires_clean_db": false,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "error_encrypted",
+      "filename": "encrypted_invoice.pdf",
+      "path": "errors/encrypted_invoice.pdf",
+      "pack": "errors",
+      "subdir": "errors",
+      "order": 5,
+      "sequence": null,
+      "template": "error_fixture",
+      "scan": null,
+      "error_kind": "encrypted_pdf",
+      "currency": null,
+      "tags": [
+        "errors",
+        "processing_failure"
+      ],
+      "sha256": "eafd8851030c064374be4ddc345e3fd92fcd6577c3b0f9803c3578e1bde7b90d",
+      "size_bytes": 1699,
+      "expected": {
+        "run_status": "FAILED",
+        "decision": null,
+        "findings": [
+          "EXTRACTION_FAILED"
+        ],
+        "po_consumption": null,
+        "extraction": null,
+        "upload_error": null,
+        "failure_stage": "extraction",
+        "error_code": "PDF_ENCRYPTED",
+        "requires_clean_db": false,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    },
+    {
+      "id": "error_too_many_pages",
+      "filename": "too_many_pages.pdf",
+      "path": "errors/too_many_pages.pdf",
+      "pack": "errors",
+      "subdir": "errors",
+      "order": 6,
+      "sequence": null,
+      "template": "error_fixture",
+      "scan": null,
+      "error_kind": "too_many_pages",
+      "currency": null,
+      "tags": [
+        "errors",
+        "processing_failure"
+      ],
+      "sha256": "6b570312a6fc4017bba594c4304e9ba803fac48134691bfd8bfdf4e30827a773",
+      "size_bytes": 4484,
+      "expected": {
+        "run_status": "FAILED",
+        "decision": null,
+        "findings": [
+          "EXTRACTION_FAILED"
+        ],
+        "po_consumption": null,
+        "extraction": null,
+        "upload_error": null,
+        "failure_stage": "extraction",
+        "error_code": "PDF_TOO_MANY_PAGES",
+        "requires_clean_db": false,
+        "depends_on": [],
+        "source_case_id": null
+      }
+    }
+  ]
+}

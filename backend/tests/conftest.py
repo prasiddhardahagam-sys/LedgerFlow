@@ -7,8 +7,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
 
 from app.core.config import Settings
+from app.models import Base
 from app.models.enums import ExtractionSource
 from app.services.extraction.types import ExtractedInvoice, ExtractedLineItem, FieldValue
 
@@ -29,6 +32,36 @@ def _sample_dir() -> Path:
 @pytest.fixture(scope="session")
 def sample_dir() -> Path:
     return _sample_dir()
+
+
+def _test_database_url() -> str:
+    return os.environ.get(
+        "TEST_DATABASE_URL",
+        "postgresql+psycopg://ledgerflow:ledgerflow@localhost:5432/ledgerflow_test",
+    )
+
+
+@pytest.fixture(scope="session")
+def db_engine():
+    engine = create_engine(_test_database_url(), pool_pre_ping=True, future=True)
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db_session_factory(db_engine):
+    table_names = ", ".join(f'"{table.name}"' for table in reversed(Base.metadata.sorted_tables))
+    with db_engine.begin() as connection:
+        connection.execute(text(f"TRUNCATE TABLE {table_names} RESTART IDENTITY CASCADE"))
+    factory = sessionmaker(
+        bind=db_engine,
+        autocommit=False,
+        autoflush=False,
+        expire_on_commit=False,
+    )
+    yield factory
 
 
 @pytest.fixture(scope="session")

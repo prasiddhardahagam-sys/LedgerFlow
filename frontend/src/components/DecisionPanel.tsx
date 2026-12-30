@@ -22,17 +22,17 @@ const DECISION_SURFACE: Record<
   { wrapper: string; icon: ReactNode; eyebrow: string }
 > = {
   APPROVED: {
-    wrapper: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white",
+    wrapper: "border-emerald-500/30 bg-emerald-500/10",
     icon: <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />,
     eyebrow: "text-emerald-700",
   },
   NEEDS_REVIEW: {
-    wrapper: "border-amber-200 bg-gradient-to-br from-amber-50 to-white",
+    wrapper: "border-amber-500/30 bg-amber-500/10",
     icon: <Wallet className="h-5 w-5 text-amber-600" aria-hidden="true" />,
     eyebrow: "text-amber-700",
   },
   REJECTED: {
-    wrapper: "border-rose-200 bg-gradient-to-br from-rose-50 to-white",
+    wrapper: "border-rose-500/30 bg-rose-500/10",
     icon: <Wallet className="h-5 w-5 text-rose-600" aria-hidden="true" />,
     eyebrow: "text-rose-700",
   },

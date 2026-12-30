@@ -429,7 +429,7 @@ export function DashboardPage() {
               </ol>
               <Link
                 to="/upload"
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-indigo-50"
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400"
               >
                 <UploadCloud className="h-4 w-4" aria-hidden="true" />
                 Process a new invoice

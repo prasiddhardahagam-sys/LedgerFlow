@@ -49,10 +49,10 @@ export function Layout() {
   const reviewCount = dashboard.data?.review_queue_count ?? 0;
 
   return (
-    <div className="min-h-screen bg-slate-100 lg:pl-72">
+    <div className="min-h-screen bg-[#060a13] lg:pl-72">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-700 focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-300 focus:shadow-lg"
       >
         Skip to content
       </a>
@@ -63,7 +63,7 @@ export function Layout() {
         </div>
 
         <nav className="flex-1 px-4 py-5" aria-label="Primary navigation">
-          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">
+          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#64748b]">
             Workspace
           </p>
           <ul className="space-y-1">
@@ -94,7 +94,7 @@ export function Layout() {
                         />
                         <span className="flex-1">{item.label}</span>
                         {item.badge === "review" && reviewCount > 0 ? (
-                          <span className="rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">
+                          <span className="rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-[#0f172a]">
                             {reviewCount}
                           </span>
                         ) : null}
@@ -131,11 +131,11 @@ export function Layout() {
               Auditable by design
             </div>
           </div>
-          <p className="mt-4 px-1 text-[10px] text-slate-600">LedgerFlow · Invoice operations</p>
+          <p className="mt-4 px-1 text-[10px] text-[#475569]">LedgerFlow · Invoice operations</p>
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-sky-400 text-sm font-black text-white">

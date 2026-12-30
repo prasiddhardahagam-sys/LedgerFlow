@@ -43,7 +43,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 
 export function buttonClass(variant: ButtonVariant = "primary", className?: string): string {
   return cx(
-    "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-mono text-sm font-medium tracking-[-0.02em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
     BUTTON_VARIANTS[variant],
     className,
   );
@@ -89,11 +89,11 @@ export function PageHeader({
     <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-indigo-600">
+          <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-indigo-600">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-3xl">
           {title}
         </h1>
         {description ? (
@@ -125,7 +125,7 @@ export function SectionTitle({
           </span>
         ) : null}
         <div>
-          <h2 className="text-base font-semibold text-slate-950">{title}</h2>
+          <h2 className="text-base font-semibold tracking-[-0.02em] text-slate-950">{title}</h2>
           {description ? <p className="mt-0.5 text-sm text-slate-500">{description}</p> : null}
         </div>
       </div>

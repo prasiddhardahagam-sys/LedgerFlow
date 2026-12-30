@@ -25,13 +25,13 @@ const NAV_ITEMS = [
 function Brand() {
   return (
     <Link to="/" className="flex items-center gap-3">
-      <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-950/40">
+      <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#005eff] text-white shadow-[0_0_26px_rgba(0,94,255,0.45)]">
         <span className="text-lg font-black tracking-tight">L</span>
-        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-slate-950 bg-emerald-400" />
+        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-black bg-[#6eacff]" />
       </span>
       <span>
         <span className="block text-base font-bold tracking-tight text-white">LedgerFlow</span>
-        <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#9a9a9a]">
           Accounts payable
         </span>
       </span>
@@ -49,21 +49,21 @@ export function Layout() {
   const reviewCount = dashboard.data?.review_queue_count ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#060a13] lg:pl-72">
+    <div className="min-h-screen bg-[#050507] lg:pl-72">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-300 focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#0a0a0a] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#6eacff] focus:shadow-lg"
       >
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col overflow-y-auto bg-slate-950 text-slate-300 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col overflow-y-auto bg-black text-[#d9d9d9] lg:flex">
         <div className="border-b border-white/5 px-6 py-6">
           <Brand />
         </div>
 
         <nav className="flex-1 px-4 py-5" aria-label="Primary navigation">
-          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#64748b]">
+          <p className="px-3 pb-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7f7f7f]">
             Workspace
           </p>
           <ul className="space-y-1">
@@ -121,7 +121,7 @@ export function Layout() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
             <div className="flex items-center gap-2 text-indigo-300">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span className="text-[11px] font-bold uppercase tracking-wider">Policy controlled</span>
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em]">Policy controlled</span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
               Automated checks decide what can be paid. Every human override is captured in the audit trail.
@@ -131,14 +131,14 @@ export function Layout() {
               Auditable by design
             </div>
           </div>
-          <p className="mt-4 px-1 text-[10px] text-[#475569]">LedgerFlow · Invoice operations</p>
+          <p className="mt-4 px-1 font-mono text-[10px] text-[#4c4c4c]">LedgerFlow · Invoice operations</p>
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/95 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-black/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-sky-400 text-sm font-black text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#005eff] text-sm font-black text-white">
               L
             </span>
             <span className="text-base font-bold tracking-tight text-slate-950">LedgerFlow</span>

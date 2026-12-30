@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
-from typing import Callable, Iterable
 
 from app.models.enums import ExtractionSource
 
@@ -46,6 +46,9 @@ INVOICE_NUMBER_PATTERNS = [
         re.IGNORECASE,
     ),
 ]
+HASH_INVOICE_NUMBER_RE = re.compile(r"^\s*#\s*([A-Z0-9][A-Z0-9\-/_.]*)\s*$", re.IGNORECASE)
+INVOICE_HEADING_RE = re.compile(r"\b(?:tax\s+)?invoice\b", re.IGNORECASE)
+HASH_INVOICE_HEADING_MAX_GAP = 80.0
 
 PO_NUMBER_PATTERNS = [
     re.compile(
@@ -64,6 +67,18 @@ PO_NUMBER_PATTERNS = [
 
 VENDOR_LABEL_RE = re.compile(
     r"^\s*(?:(?:vendor|supplier|seller)\s*(?:name)?|bill(?:ed)?\s*(?:from|by)|issued\s+by|from)\s*[:\-]\s*(.+?)\s*$",
+    re.IGNORECASE,
+)
+FIELD_LABEL_BOUNDARY_RE = re.compile(
+    r"\s+(?=(?:(?:tax\s+)?invoice(?:\s*(?:number|no\.?|num|date))?\s*[:#\-]"
+    r"|bill(?:\s*(?:number|no\.?|num|date))?\s*[:#\-]"
+    r"|due\s+date\s*[:#\-]|purchase\s+order\s*[:#\-]|p\.?\s*o\.?\s*(?:number|no\.?|num|ref)?\s*[:#\-]"
+    r"|currency\s*[:#\-]|sub\s*-?\s*total\s*[:#\-]|grand\s+total\s*[:#\-]"
+    r"|amount\s+due\s*[:#\-]|balance\s+due\s*[:#\-]|order\s+id\s*[:#\-]"
+    r"|ship\s+mode\s*[:#\-]|vendor(?:\s+name)?\s*[:#\-]|supplier\s*[:#\-]|seller\s*[:#\-]"
+    r"|bill\s+to\s*[:#\-]|bill\s+from\s*[:#\-]|ship\s+to\s*[:#\-]|date\s*[:#\-]"
+    r"|tax(?:\s+amount)?\s*[:#\-]|gst\w*\s*[:#\-]|vat\s*[:#\-]|shipping\s*[:#\-]"
+    r"|total(?:\s+amount)?\s*[:#\-]|notes?\s*[:#\-]|terms?\s*[:#\-]))",
     re.IGNORECASE,
 )
 
@@ -266,8 +281,8 @@ def parse_amount(text: str) -> Decimal | None:
 def _first_number(text: str, *, prefer_last_amount: bool = False) -> tuple[Decimal | None, str | None]:
     token = None
     if prefer_last_amount:
-        for token in AMOUNT_TOKEN_RE.finditer(text):
-            pass
+        for match in AMOUNT_TOKEN_RE.finditer(text):
+            token = match
         if token is None:
             return None, None
         return parse_amount(token.group(0)), token.group(0)
@@ -293,11 +308,28 @@ class Candidate:
     key: str | None = None
 
 
-def _all_lines(pages: list[PageContent]) -> Iterable[tuple[PageContent, TextLine]]:
+def _page_rows(page: PageContent) -> list[TextLine]:
+    return page.rows or page.lines
+
+
+def _page_reading_text(page: PageContent) -> str:
+    if page.rows:
+        return "\n".join(row.text for row in page.rows)
+    return page.text
+
+
+def _all_rows(pages: list[PageContent]) -> Iterable[tuple[PageContent, TextLine]]:
     for page in pages:
-        for line in page.lines:
+        for line in _page_rows(page):
             if line.text and line.text.strip():
                 yield page, line
+
+
+def _trim_at_field_label(text: str) -> str:
+    match = FIELD_LABEL_BOUNDARY_RE.search(text)
+    if match:
+        return text[: match.start()].strip()
+    return text.strip()
 
 
 def _resolve_candidates(
@@ -333,26 +365,50 @@ def _find_invoice_number(
 ) -> FieldValue:
     candidates: list[Candidate] = []
     invalid = {"NO", "NUMBER", "NUM", "INVOICE", "DATE", "TAX", "TOTAL", "BILL"}
-    for _page, line in _all_lines(pages):
-        for pattern in INVOICE_NUMBER_PATTERNS:
-            match = pattern.search(line.text)
-            if not match:
-                continue
-            value = _clean_text_value(match.group(1)).rstrip(".")
-            if (
-                2 <= len(value) <= 40
-                and any(ch.isalnum() for ch in value)
-                and value.upper() not in invalid
-            ):
-                candidates.append(
-                    Candidate(
-                        value=value,
-                        line=line,
-                        raw=match.group(0),
-                        key=re.sub(r"\s+", "", value).upper(),
-                    )
+
+    def add_candidate(value: str, line: TextLine, raw: str) -> None:
+        value = _clean_text_value(value).rstrip(".")
+        if (
+            2 <= len(value) <= 40
+            and any(ch.isalnum() for ch in value)
+            and value.upper() not in invalid
+        ):
+            candidates.append(
+                Candidate(
+                    value=value,
+                    line=line,
+                    raw=raw,
+                    key=re.sub(r"\s+", "", value).upper(),
                 )
-            break
+            )
+
+    for page in pages:
+        heading_y: float | None = None
+        for line in _page_rows(page):
+            text = clean_spaces(line.text)
+            if not text:
+                continue
+
+            matched_labeled = False
+            for pattern in INVOICE_NUMBER_PATTERNS:
+                match = pattern.search(text)
+                if not match:
+                    continue
+                add_candidate(match.group(1), line, match.group(0))
+                matched_labeled = True
+                break
+            if matched_labeled:
+                continue
+
+            if INVOICE_HEADING_RE.search(text) and not HASH_INVOICE_NUMBER_RE.match(text):
+                heading_y = line.y0
+                continue
+
+            if heading_y is not None and line.y0 - heading_y <= HASH_INVOICE_HEADING_MAX_GAP:
+                match = HASH_INVOICE_NUMBER_RE.match(text)
+                if match:
+                    add_candidate(match.group(1), line, match.group(0).strip())
+
     return _resolve_candidates(
         candidates,
         "the invoice number",
@@ -363,7 +419,7 @@ def _find_invoice_number(
 
 def _find_po_number(pages: list[PageContent], warnings: list[str]) -> FieldValue:
     candidates: list[Candidate] = []
-    for _page, line in _all_lines(pages):
+    for _page, line in _all_rows(pages):
         matched_this_line = False
         for pattern in PO_NUMBER_PATTERNS:
             for match in pattern.finditer(line.text):
@@ -394,11 +450,11 @@ def _find_po_number(pages: list[PageContent], warnings: list[str]) -> FieldValue
 
 def _find_vendor_name(pages: list[PageContent], warnings: list[str]) -> FieldValue:
     candidates: list[Candidate] = []
-    for _page, line in _all_lines(pages):
+    for _page, line in _all_rows(pages):
         match = VENDOR_LABEL_RE.match(line.text)
         if not match:
             continue
-        value = _clean_text_value(match.group(1))
+        value = _trim_at_field_label(_clean_text_value(match.group(1)))
         value = re.sub(r"[,;]+$", "", value).strip()
         if (
             2 <= len(value) <= 120
@@ -461,12 +517,14 @@ def _find_vendor_name(pages: list[PageContent], warnings: list[str]) -> FieldVal
 
 def _find_tax_id(pages: list[PageContent], warnings: list[str]) -> FieldValue:
     candidates: list[Candidate] = []
-    for _page, line in _all_lines(pages):
+    for _page, line in _all_rows(pages):
         for pattern in TAX_ID_PATTERNS:
             match = pattern.search(line.text)
             if not match:
                 continue
-            raw_value = clean_spaces(match.group(1)).strip(" -/:;,.")
+            raw_value = _trim_at_field_label(
+                clean_spaces(match.group(1)).strip(" -/:;,.")
+            )
             if 5 <= len(raw_value) <= 30 and any(ch.isalnum() for ch in raw_value):
                 candidates.append(
                     Candidate(
@@ -494,7 +552,7 @@ def _find_date_field(
     standalone: bool = False,
 ) -> FieldValue:
     candidates: list[Candidate] = []
-    for _page, line in _all_lines(pages):
+    for _page, line in _all_rows(pages):
         if not label_re.search(line.text):
             continue
         parsed = parse_date_text(line.text)
@@ -504,7 +562,7 @@ def _find_date_field(
             )
 
     if not candidates and standalone:
-        for _page, line in _all_lines(pages):
+        for _page, line in _all_rows(pages):
             if not STANDALONE_DATE_RE.match(line.text):
                 continue
             parsed = parse_date_text(line.text)
@@ -558,7 +616,7 @@ def _find_amount_fields(
     pages: list[PageContent], warnings: list[str]
 ) -> tuple[FieldValue, FieldValue, FieldValue]:
     buckets: dict[str, list[AmountCandidate]] = {"subtotal": [], "tax": [], "total": []}
-    for _page, line in _all_lines(pages):
+    for _page, line in _all_rows(pages):
         category = _amount_category(line.text)
         if category is None:
             continue
@@ -600,7 +658,7 @@ class CurrencyOccurrence:
 
 def _detect_currency(pages: list[PageContent], warnings: list[str]) -> FieldValue:
     occurrences: list[CurrencyOccurrence] = []
-    for page, line in _all_lines(pages):
+    for page, line in _all_rows(pages):
         for match in CURRENCY_CODE_RE.finditer(line.text):
             occurrences.append(
                 CurrencyOccurrence(match.group(1).upper(), 2, page.source)
@@ -656,10 +714,10 @@ class ParsedRow:
 
 @dataclass
 class HeaderAnchors:
-    desc: float
-    qty: float
-    price: float
-    amount: float
+    qty_x0: float
+    qty_center: float
+    price_center: float
+    amount_center: float
 
 
 def _token_norm(word: TextWord) -> str:
@@ -670,10 +728,12 @@ def _header_anchors(line: TextLine) -> HeaderAnchors | None:
     if len(line.words) < 3:
         return None
 
-    desc_x: float | None = None
-    qty_x: float | None = None
-    price_x: float | None = None
-    amount_x: float | None = None
+    columns: dict[str, list[TextWord]] = {
+        "desc": [],
+        "qty": [],
+        "price": [],
+        "amount": [],
+    }
     tokens = [(word, _token_norm(word)) for word in line.words]
 
     index = 0
@@ -681,44 +741,60 @@ def _header_anchors(line: TextLine) -> HeaderAnchors | None:
         word, token = tokens[index]
         next_token = tokens[index + 1][1] if index + 1 < len(tokens) else ""
         if token in HEADER_DESC_TOKENS:
-            desc_x = word.x0 if desc_x is None else min(desc_x, word.x0)
+            columns["desc"].append(word)
         elif token == "unit" and next_token in {"price", "cost"}:
-            price_x = word.x0 if price_x is None else min(price_x, word.x0)
+            columns["price"].extend([word, tokens[index + 1][0]])
             index += 2
             continue
         elif token in HEADER_QTY_TOKENS:
-            qty_x = word.x0 if qty_x is None else min(qty_x, word.x0)
+            columns["qty"].append(word)
         elif token in HEADER_PRICE_TOKENS:
-            price_x = word.x0 if price_x is None else min(price_x, word.x0)
+            columns["price"].append(word)
         elif token == "line" and next_token in {"total", "amount"}:
-            amount_x = word.x0 if amount_x is None else min(amount_x, word.x0)
+            columns["amount"].extend([word, tokens[index + 1][0]])
             index += 2
             continue
         elif token in HEADER_AMOUNT_TOKENS:
-            amount_x = word.x0 if amount_x is None else min(amount_x, word.x0)
+            columns["amount"].append(word)
         index += 1
 
-    if None in (desc_x, qty_x, price_x, amount_x):
+    if any(not words for words in columns.values()):
         return None
-    if desc_x >= qty_x >= price_x >= amount_x:
+
+    def center(words: list[TextWord]) -> float:
+        return sum(word.center_x for word in words) / len(words)
+
+    desc_center = center(columns["desc"])
+    qty_center = center(columns["qty"])
+    price_center = center(columns["price"])
+    amount_center = center(columns["amount"])
+    if not (desc_center < qty_center < price_center < amount_center):
         return None
-    if not (desc_x < qty_x < price_x < amount_x):
-        return None
-    return HeaderAnchors(desc=desc_x, qty=qty_x, price=price_x, amount=amount_x)
+    return HeaderAnchors(
+        qty_x0=min(word.x0 for word in columns["qty"]),
+        qty_center=qty_center,
+        price_center=price_center,
+        amount_center=amount_center,
+    )
 
 
 def _assign_row_words(line: TextLine, anchors: HeaderAnchors) -> dict[str, list[TextWord]]:
-    ordered = sorted(
-        [("desc", anchors.desc), ("qty", anchors.qty), ("price", anchors.price), ("amount", anchors.amount)],
-        key=lambda pair: pair[1],
-    )
-    boundaries = [coordinate for _, coordinate in ordered[1:]]
     cells: dict[str, list[TextWord]] = {"desc": [], "qty": [], "price": [], "amount": []}
+    numeric_columns = (
+        ("qty", anchors.qty_center),
+        ("price", anchors.price_center),
+        ("amount", anchors.amount_center),
+    )
+    description_boundary = anchors.qty_x0 - 2.0
     for word in line.words:
-        index = 0
-        while index < len(boundaries) and word.x0 >= boundaries[index]:
-            index += 1
-        cells[ordered[index][0]].append(word)
+        if word.center_x < description_boundary:
+            cells["desc"].append(word)
+            continue
+        column, _ = min(
+            numeric_columns,
+            key=lambda item: abs(word.center_x - item[1]),
+        )
+        cells[column].append(word)
     return cells
 
 
@@ -743,12 +819,79 @@ def _parse_line_items(pages: list[PageContent], warnings: list[str]) -> tuple[li
     seen_raw: set[str] = set()
 
     for page in pages:
-        for line in page.lines:
+        header: HeaderAnchors | None = None
+        last_table_row: ParsedRow | None = None
+        last_table_y: float | None = None
+
+        for line in _page_rows(page):
             text = clean_spaces(line.text)
             if not text or text in seen_raw:
                 continue
+
+            maybe_header = _header_anchors(line)
+            if maybe_header is not None:
+                header = maybe_header
+                last_table_row = None
+                last_table_y = None
+                continue
+
+            if header is not None and SUMMARY_BREAK_RE.match(text):
+                header = None
+                last_table_row = None
+                last_table_y = None
+                continue
+
+            if header is not None:
+                cells = _assign_row_words(line, header)
+                description, qty, price, total = _parse_row_cells(cells)
+                raw = line.text.strip()
+                has_numeric_cells = any(cells[name] for name in ("qty", "price", "amount"))
+                line_height = max((word.y1 - word.y0 for word in line.words), default=0.0)
+                is_continuation = (
+                    bool(description)
+                    and len(description) >= 2
+                    and not has_numeric_cells
+                    and last_table_row is not None
+                    and last_table_y is not None
+                    and line.y0 - last_table_y <= max(line_height, 8.0) * 2.5
+                )
+                if is_continuation:
+                    last_table_row.description = clean_spaces(
+                        f"{last_table_row.description} {description}"
+                    ).strip(" :-")
+                    last_table_row.raw = f"{last_table_row.raw} {raw}".strip()
+                    last_table_y = line.y0
+                    seen_raw.add(text)
+                    continue
+                if (
+                    description
+                    and len(description) >= 2
+                    and qty is not None
+                    and price is not None
+                ):
+                    confidence = (
+                        TABLE_OCR_CONFIDENCE
+                        if line.source == ExtractionSource.OCR
+                        else TABLE_TEXT_CONFIDENCE
+                    )
+                    row = ParsedRow(
+                        description=description.strip(" :-"),
+                        quantity=qty,
+                        unit_price=price,
+                        total=total,
+                        source=line.source,
+                        confidence=confidence,
+                        raw=raw,
+                    )
+                    rows.append(row)
+                    seen_raw.add(text)
+                    last_table_row = row
+                    last_table_y = line.y0
+                    continue
+
             if SUMMARY_BREAK_RE.match(text):
                 continue
+
             match = ROW_FALLBACK_RE.match(text)
             if not match:
                 continue
@@ -772,69 +915,20 @@ def _parse_line_items(pages: list[PageContent], warnings: list[str]) -> tuple[li
                 if line.source == ExtractionSource.OCR
                 else FALLBACK_TEXT_CONFIDENCE
             )
-            rows.append(
-                ParsedRow(
-                    description=description,
-                    quantity=quantity,
-                    unit_price=unit_price,
-                    total=total,
-                    source=line.source,
-                    confidence=confidence,
-                    raw=line.text.strip(),
-                )
+            row = ParsedRow(
+                description=description,
+                quantity=quantity,
+                unit_price=unit_price,
+                total=total,
+                source=line.source,
+                confidence=confidence,
+                raw=line.text.strip(),
             )
+            rows.append(row)
             seen_raw.add(text)
-
-    for page in pages:
-        lines = page.lines
-        index = 0
-        header: HeaderAnchors | None = None
-        while index < len(lines):
-            line = lines[index]
-            text = clean_spaces(line.text)
-            if not text:
-                index += 1
-                continue
-            maybe_header = _header_anchors(line)
-            if maybe_header is not None:
-                header = maybe_header
-                index += 1
-                continue
-            if header is None:
-                index += 1
-                continue
-            if SUMMARY_BREAK_RE.match(text):
-                header = None
-                index += 1
-                continue
-            cells = _assign_row_words(line, header)
-            description, qty, price, total = _parse_row_cells(cells)
-            raw = line.text.strip()
-            if (
-                description
-                and len(description) >= 2
-                and qty is not None
-                and price is not None
-                and raw not in seen_raw
-            ):
-                confidence = (
-                    TABLE_OCR_CONFIDENCE
-                    if line.source == ExtractionSource.OCR
-                    else TABLE_TEXT_CONFIDENCE
-                )
-                rows.append(
-                    ParsedRow(
-                        description=description.strip(" :-"),
-                        quantity=qty,
-                        unit_price=price,
-                        total=total,
-                        source=line.source,
-                        confidence=confidence,
-                        raw=raw,
-                    )
-                )
-                seen_raw.add(raw)
-            index += 1
+            if header is not None:
+                last_table_row = row
+                last_table_y = line.y0
 
     if not rows:
         warnings.append("No line items could be extracted from the invoice table.")
@@ -865,7 +959,7 @@ def _parse_line_items(pages: list[PageContent], warnings: list[str]) -> tuple[li
 def parse_invoice(pages: list[PageContent]) -> ExtractedInvoice:
     warnings: list[str] = []
     raw_text = "\n\n".join(
-        f"--- Page {page.page_number} ---\n{page.text}" for page in pages
+        f"--- Page {page.page_number} ---\n{_page_reading_text(page)}" for page in pages
     )
     ocr_pages = [
         page.page_number for page in pages if page.source == ExtractionSource.OCR

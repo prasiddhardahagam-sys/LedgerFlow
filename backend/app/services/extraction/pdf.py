@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import io
-import re
 from dataclasses import dataclass, field
 
 import fitz  # PyMuPDF
@@ -51,10 +50,58 @@ class PageContent:
     source: ExtractionSource
     text: str
     lines: list[TextLine] = field(default_factory=list)
+    rows: list[TextLine] = field(default_factory=list)
 
 
 def _alnum_count(text: str) -> int:
     return sum(1 for ch in text if ch.isalnum())
+
+
+def _visual_rows_from_lines(lines: list[TextLine], source: ExtractionSource) -> list[TextLine]:
+    words = [word for line in lines for word in line.words if word.text and word.text.strip()]
+    if not words or not any(word.x1 > word.x0 or word.y1 > word.y0 for word in words):
+        return []
+
+    heights = sorted(max(word.y1 - word.y0, 1.0) for word in words)
+    tolerance = max(2.0, heights[len(heights) // 2] * 0.45)
+    ordered = sorted(words, key=lambda word: (word.center_y, word.x0))
+
+    grouped: list[list[TextWord]] = []
+    row_centers: list[float] = []
+    for word in ordered:
+        center_y = word.center_y
+        best_index: int | None = None
+        best_delta = tolerance
+        for index in range(len(grouped) - 1, -1, -1):
+            delta = abs(center_y - row_centers[index])
+            if delta <= best_delta:
+                best_index = index
+                best_delta = delta
+        if best_index is None:
+            grouped.append([word])
+            row_centers.append(center_y)
+        else:
+            grouped[best_index].append(word)
+            centers = [(item.y0 + item.y1) / 2 for item in grouped[best_index]]
+            row_centers[best_index] = sum(centers) / len(centers)
+
+    rows: list[TextLine] = []
+    for group in grouped:
+        group.sort(key=lambda word: (word.x0, word.center_y))
+        text = " ".join(word.text.strip() for word in group)
+        if not text.strip():
+            continue
+        rows.append(
+            TextLine(
+                text=text,
+                words=group,
+                y0=min(word.y0 for word in group),
+                x0=min(word.x0 for word in group),
+                source=source,
+            )
+        )
+    rows.sort(key=lambda line: (line.y0, line.x0))
+    return rows
 
 
 def _lines_from_pdf_words(words: list[tuple], source: ExtractionSource) -> list[TextLine]:
@@ -71,7 +118,7 @@ def _lines_from_pdf_words(words: list[tuple], source: ExtractionSource) -> list[
         )
 
     lines: list[TextLine] = []
-    for key, line_words in grouped.items():
+    for _key, line_words in grouped.items():
         line_words.sort(key=lambda w: w.x0)
         text = " ".join(w.text for w in line_words)
         if not text.strip():
@@ -85,11 +132,11 @@ def _lines_from_pdf_words(words: list[tuple], source: ExtractionSource) -> list[
                 source=source,
             )
         )
-    lines.sort(key=lambda line: (round(line.y0, 1), key))
+    lines.sort(key=lambda line: (round(line.y0, 1), line.x0))
     return lines
 
 
-def _ocr_page(page: "fitz.Page", settings: Settings, page_number: int) -> PageContent:
+def _ocr_page(page: fitz.Page, settings: Settings, page_number: int) -> PageContent:
     try:
         pixmap = page.get_pixmap(dpi=settings.ocr_dpi, colorspace=fitz.csGRAY, alpha=False)
         image = Image.open(io.BytesIO(pixmap.tobytes("png")))
@@ -141,7 +188,7 @@ def _ocr_page(page: "fitz.Page", settings: Settings, page_number: int) -> PageCo
         )
 
     lines: list[TextLine] = []
-    for key, numbered_words in words_by_line.items():
+    for _key, numbered_words in words_by_line.items():
         numbered_words.sort(key=lambda pair: (pair[0], pair[1].x0))
         line_words = [word for _, word in numbered_words]
         text = " ".join(word.text for word in line_words)
@@ -157,6 +204,7 @@ def _ocr_page(page: "fitz.Page", settings: Settings, page_number: int) -> PageCo
             )
         )
     lines.sort(key=lambda line: (round(line.y0, 1), line.x0, key))
+    rows = _visual_rows_from_lines(lines, ExtractionSource.OCR)
     return PageContent(
         page_number=page_number,
         width=float(image.width),
@@ -164,6 +212,7 @@ def _ocr_page(page: "fitz.Page", settings: Settings, page_number: int) -> PageCo
         source=ExtractionSource.OCR,
         text="\n".join(line.text for line in lines),
         lines=lines,
+        rows=rows,
     )
 
 
@@ -217,6 +266,7 @@ def extract_pages(content: bytes, settings: Settings | None = None) -> tuple[lis
                         for i, line in enumerate(raw_text.splitlines())
                         if line.strip()
                     ]
+                rows = _visual_rows_from_lines(lines, ExtractionSource.TEXT)
                 pages.append(
                     PageContent(
                         page_number=page_number,
@@ -225,6 +275,7 @@ def extract_pages(content: bytes, settings: Settings | None = None) -> tuple[lis
                         source=ExtractionSource.TEXT,
                         text=raw_text.strip(),
                         lines=lines,
+                        rows=rows,
                     )
                 )
                 continue

@@ -1,37 +1,35 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  FileText,
-  LayoutDashboard,
-  Plus,
-  ReceiptText,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  UploadCloud,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { getDashboard } from "../services/api";
+import { PixelIcon, type PixelIconName } from "./PixelIcon";
 import { cx } from "./ui";
 
-const NAV_ITEMS = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/upload", label: "Upload invoice", icon: UploadCloud, end: false },
-  { to: "/review", label: "Review queue", icon: ShieldAlert, end: false, badge: "review" as const },
-  { to: "/invoices", label: "Invoices", icon: FileText, end: false },
-  { to: "/purchase-orders", label: "Purchase orders", icon: ReceiptText, end: false },
+const NAV_ITEMS: {
+  to: string;
+  label: string;
+  pixel: PixelIconName;
+  end: boolean;
+  badge?: "review";
+}[] = [
+  { to: "/", label: "Dashboard", pixel: "dashboard", end: true },
+  { to: "/upload", label: "Upload invoice", pixel: "upload", end: false },
+  { to: "/review", label: "Review queue", pixel: "review", end: false, badge: "review" },
+  { to: "/invoices", label: "Invoices", pixel: "invoices", end: false },
+  { to: "/purchase-orders", label: "Purchase orders", pixel: "pos", end: false },
 ];
 
 function Brand() {
   return (
     <Link to="/" className="flex items-center gap-3">
-      <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#005eff] text-white shadow-[0_0_26px_rgba(0,94,255,0.45)]">
-        <span className="text-lg font-black tracking-tight">L</span>
-        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-black bg-[#6eacff]" />
+      <span className="relative flex h-10 w-10 items-center justify-center rounded-lg bg-[#005eff] text-white shadow-[0_0_26px_rgba(0,94,255,0.45)]">
+        <PixelIcon name="mark" className="h-6 w-6" />
+        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-sm border-2 border-[#090a0d] bg-[#7db0ff]" />
       </span>
       <span>
         <span className="block text-base font-bold tracking-tight text-white">LedgerFlow</span>
-        <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#919bab]">
+        <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#8e99a9]">
           Accounts payable
         </span>
       </span>
@@ -49,26 +47,25 @@ export function Layout() {
   const reviewCount = dashboard.data?.review_queue_count ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#17191f] lg:pl-72">
+    <div className="min-h-screen bg-[#0f1115] lg:pl-72">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#1e222a] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#7db0ff] focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#171a21] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#7db0ff] focus:shadow-lg"
       >
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col overflow-y-auto bg-[#111318] text-[#cdd3dd] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col overflow-y-auto bg-[#090a0d] text-[#c7ced9] lg:flex">
         <div className="border-b border-white/5 px-6 py-6">
           <Brand />
         </div>
 
         <nav className="flex-1 px-4 py-5" aria-label="Primary navigation">
-          <p className="px-3 pb-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#8792a4]">
+          <p className="px-3 pb-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7e8a9c]">
             Workspace
           </p>
           <ul className="space-y-1">
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
               return (
                 <li key={item.to}>
                   <NavLink
@@ -85,12 +82,12 @@ export function Layout() {
                   >
                     {({ isActive }) => (
                       <>
-                        <Icon
+                        <PixelIcon
+                          name={item.pixel}
                           className={cx(
-                            "h-5 w-5 shrink-0 transition",
-                            isActive ? "text-indigo-300" : "text-slate-500 group-hover:text-slate-300",
+                            "h-[18px] w-[18px] shrink-0 transition",
+                            isActive ? "text-[#7db0ff]" : "text-slate-500 group-hover:text-slate-300",
                           )}
-                          aria-hidden="true"
                         />
                         <span className="flex-1">{item.label}</span>
                         {item.badge === "review" && reviewCount > 0 ? (
@@ -119,27 +116,27 @@ export function Layout() {
 
         <div className="px-4 pb-5">
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-            <div className="flex items-center gap-2 text-indigo-300">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-[#7db0ff]">
+              <PixelIcon name="spark" className="h-4 w-4" />
               <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em]">Policy controlled</span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
               Automated checks decide what can be paid. Every human override is captured in the audit trail.
             </p>
             <div className="mt-3 flex items-center gap-2 border-t border-white/5 pt-3 text-[11px] text-slate-500">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+              <PixelIcon name="shield" className="h-3.5 w-3.5 text-[#8cdca1]" />
               Auditable by design
             </div>
           </div>
-          <p className="mt-4 px-1 font-mono text-[10px] text-[#6b7688]">LedgerFlow · Invoice operations</p>
+          <p className="mt-4 px-1 font-mono text-[10px] text-[#657084]">LedgerFlow · Invoice operations</p>
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#111318]/95 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#090a0d]/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#005eff] text-sm font-black text-white">
-              L
+              <PixelIcon name="mark" className="h-5 w-5" />
             </span>
             <span className="text-base font-bold tracking-tight text-slate-950">LedgerFlow</span>
           </Link>
@@ -154,7 +151,6 @@ export function Layout() {
         <nav className="overflow-x-auto px-2 pb-2" aria-label="Mobile navigation">
           <div className="flex min-w-max gap-1">
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
               return (
                 <NavLink
                   key={item.to}
@@ -169,7 +165,7 @@ export function Layout() {
                     )
                   }
                 >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <PixelIcon name={item.pixel} className="h-3.5 w-3.5" />
                   {item.label}
                   {item.badge === "review" && reviewCount > 0 ? (
                     <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">

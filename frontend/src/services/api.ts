@@ -1,5 +1,6 @@
 import type {
   DashboardData,
+  DemoResetResponse,
   InvoiceDetail,
   InvoiceListResponse,
   InvoiceStatus,
@@ -183,6 +184,17 @@ export function getPurchaseOrder(poId: number): Promise<PurchaseOrderDetail> {
 
 export function listVendors(): Promise<ListResponse<Vendor>> {
   return request<ListResponse<Vendor>>("/api/vendors");
+}
+
+export function resetDemoData(password: string): Promise<DemoResetResponse> {
+  return request<DemoResetResponse>("/api/demo/reset", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Demo-Reset-Token": password,
+    },
+    body: JSON.stringify({ confirm: "RESET" }),
+  });
 }
 
 export function documentUrl(invoiceId: number): string {

@@ -26,6 +26,10 @@ services:
         value: "1"
       - key: EXTRACTION_LLM_PROVIDER
         value: none
+      - key: ALLOW_DEMO_RESET
+        value: "true"
+      - key: DEMO_RESET_TOKEN
+        sync: false
 
   - type: web
     name: ledgerflow-web
@@ -44,3 +48,5 @@ services:
         value: "22"
       - key: VITE_API_BASE_URL
         sync: false
+      - key: VITE_ENABLE_DEMO_RESET
+        value: "true"

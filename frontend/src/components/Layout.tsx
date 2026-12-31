@@ -1,10 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { useCallback, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { getDashboard } from "../services/api";
 import { PixelIcon, type PixelIconName } from "./PixelIcon";
+import { ResetDemoModal } from "./ResetDemoModal";
 import { cx } from "./ui";
+
+const DEMO_RESET_ENABLED = import.meta.env.VITE_ENABLE_DEMO_RESET === "true";
 
 const NAV_ITEMS: {
   to: string;
@@ -45,6 +49,8 @@ export function Layout() {
     retry: false,
   });
   const reviewCount = dashboard.data?.review_queue_count ?? 0;
+  const [resetOpen, setResetOpen] = useState(false);
+  const closeReset = useCallback(() => setResetOpen(false), []);
 
   return (
     <div className="min-h-screen bg-[#0f1115] lg:pl-72">
@@ -128,6 +134,16 @@ export function Layout() {
               Auditable by design
             </div>
           </div>
+          {DEMO_RESET_ENABLED ? (
+            <button
+              type="button"
+              onClick={() => setResetOpen(true)}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 font-mono text-[11px] font-medium text-rose-200 transition hover:bg-rose-500/15"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Reset demo data
+            </button>
+          ) : null}
           <p className="mt-4 px-1 font-mono text-[10px] text-[#657084]">LedgerFlow · Invoice operations</p>
         </div>
       </aside>
@@ -175,6 +191,16 @@ export function Layout() {
                 </NavLink>
               );
             })}
+            {DEMO_RESET_ENABLED ? (
+              <button
+                type="button"
+                onClick={() => setResetOpen(true)}
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-xs font-medium text-rose-300 transition hover:bg-rose-500/10"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Reset demo
+              </button>
+            ) : null}
           </div>
         </nav>
       </header>
@@ -184,6 +210,8 @@ export function Layout() {
           <Outlet />
         </div>
       </main>
+
+      <ResetDemoModal open={resetOpen} onClose={closeReset} />
     </div>
   );
 }

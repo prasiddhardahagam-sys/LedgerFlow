@@ -34,6 +34,11 @@ class BadRequestError(AppError):
         super().__init__(code, message, status_code=400, details=details)
 
 
+class ForbiddenError(AppError):
+    def __init__(self, code: str, message: str, *, details: Any | None = None) -> None:
+        super().__init__(code, message, status_code=403, details=details)
+
+
 class ValidationAppError(AppError):
     def __init__(self, code: str, message: str, *, details: Any | None = None) -> None:
         super().__init__(code, message, status_code=422, details=details)

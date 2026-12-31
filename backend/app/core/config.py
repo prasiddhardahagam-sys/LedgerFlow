@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     worker_concurrency: int = 1
     sync_processing: bool = False
     seed_on_startup: bool = True
+    allow_demo_reset: bool = False
+    demo_reset_token: str | None = None
 
     @property
     def cors_origin_list(self) -> list[str]:

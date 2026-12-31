@@ -428,6 +428,13 @@ export interface ReviewResponse {
   invoice: InvoiceSummary;
 }
 
+export interface DemoResetResponse {
+  status: "reset";
+  confirmed: "RESET";
+  cleared: Record<string, number>;
+  preserved: Record<string, number>;
+}
+
 export interface ListResponse<T> {
   items: T[];
   total: number;

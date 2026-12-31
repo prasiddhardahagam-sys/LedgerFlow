@@ -172,6 +172,7 @@ Base path: `/api`. Errors use:
 | `GET` | `/api/purchase-orders` | POs with consumed/remaining balances |
 | `GET` | `/api/purchase-orders/{id}` | PO detail, line-item balances, consumption history, vendor |
 | `POST` | `/api/purchase-orders` | Create a validated PO with line items and optional totals |
+| `POST` | `/api/demo/reset` | Password-protected demo reset: clears invoices/PDFs/runs/reviews/audit/consumption, keeps seeded vendors/POs |
 
 ### Live updates
 
@@ -193,6 +194,8 @@ Routes:
 | `/purchase-orders` | Searchable/filterable PO list with balances, line-item consumption, vendor details |
 
 The UI uses a dark, Zamp-inspired palette with self-hosted **Geist** and **Geist Mono** fonts and restrained pixel-style accents. The production build is static (`frontend/dist`) and can be served by any static host.
+
+When `VITE_ENABLE_DEMO_RESET=true`, the sidebar shows a **Reset demo data** button (also available in the mobile nav). Clicking it opens a confirmation dialog that requires the demo reset password before calling `POST /api/demo/reset`; the password is sent only with that request and is never embedded in the frontend bundle.
 
 ## Invoice Test Lab
 
@@ -278,7 +281,7 @@ npm run dev
 
 ### Environment variables
 
-Copy `.env.example` to `.env` for local customization; `.env` is gitignored. Docker Compose defines the local database/frontend URLs directly and reads the Gemini variables (`EXTRACTION_LLM_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`) from the root `.env`.
+Copy `.env.example` to `.env` for local customization; `.env` is gitignored. Docker Compose defines the local database/frontend URLs directly and reads the Gemini and demo-reset variables (`EXTRACTION_LLM_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `ALLOW_DEMO_RESET`, `DEMO_RESET_TOKEN`, `VITE_ENABLE_DEMO_RESET`) from the root `.env`.
 
 | Variable | Purpose | Default |
 |---|---|---|
@@ -298,6 +301,9 @@ Copy `.env.example` to `.env` for local customization; `.env` is gitignored. Doc
 | `GEMINI_API_KEY` / `GEMINI_MODEL` | Optional Gemini enrichment settings | unset / `gemini-2.5-flash` |
 | `SEED_ON_STARTUP` | Seed vendors/POs at startup | `true` |
 | `SYNC_PROCESSING` | Run processing inline instead of background | `false` |
+| `ALLOW_DEMO_RESET` | Enable the password-protected demo reset endpoint | `false` |
+| `DEMO_RESET_TOKEN` | Shared password required by the reset endpoint; store only in env/Render secrets | unset |
+| `VITE_ENABLE_DEMO_RESET` | Show the frontend Reset demo data button (build-time) | `false` |
 
 `WORKER_CONCURRENCY` is present in configuration as a reserved setting; the current prototype processes runs in-process through FastAPI background tasks.
 
@@ -310,7 +316,7 @@ docker compose exec -T backend pytest -q
 docker compose exec -T backend ruff check app tests
 ```
 
-Current backend coverage is **118 tests** covering extraction/OCR/layout parsing, validation, vendor verification, PO matching, duplicate detection, reconciliation, decision policies, API flows, manual review, and workflow persistence/consumption.
+Current backend coverage is **123 tests** covering extraction/OCR/layout parsing, validation, vendor verification, PO matching, duplicate detection, reconciliation, decision policies, API flows, manual review, workflow persistence/consumption, and demo reset protection.
 
 Run frontend checks:
 
@@ -321,7 +327,7 @@ npm run build
 npm run typecheck
 ```
 
-Current frontend suite is **24 tests** covering formatting, review correction helpers, findings UI, upload, review queue, review detail, and purchase orders.
+Current frontend suite is **26 tests** covering formatting, review correction helpers, findings UI, upload, review queue, review detail, purchase orders, and reset dialog behavior.
 
 ## Deployment (Render + Neon)
 
@@ -339,26 +345,34 @@ Recommended Neon setup:
    - `CORS_ORIGINS` = exact frontend origin, e.g. `https://<your-service>.onrender.com`
    - `EXTRACTION_LLM_PROVIDER=none` (or `gemini` plus `GEMINI_API_KEY` if optional enrichment is desired)
    - `SEED_ON_STARTUP=true`, `OCR_ENABLED=true`, `SYNC_PROCESSING=false`
-4. Set the frontend service variable:
+   - `ALLOW_DEMO_RESET=true` and a secret `DEMO_RESET_TOKEN` (required for the frontend reset button)
+4. Set the frontend service variables:
    - `VITE_API_BASE_URL` = exact backend base URL, with **no `/api` suffix** and no trailing slash
-5. Redeploy/rebuild the static frontend after changing `VITE_API_BASE_URL`; redeploy the backend after changing `CORS_ORIGINS` or other runtime env.
+   - `VITE_ENABLE_DEMO_RESET=true` to show the reset button
+5. Redeploy/rebuild the static frontend after changing `VITE_API_BASE_URL` or `VITE_ENABLE_DEMO_RESET`; redeploy the backend after changing `CORS_ORIGINS`, `ALLOW_DEMO_RESET`, `DEMO_RESET_TOKEN`, or other runtime env.
 
 The production Docker command runs migrations and the seed bootstrap before starting Uvicorn, and binds to `${PORT:-8000}` for Render. The Blueprint marks secret/URL values as `sync: false`, so they are entered in the Render dashboard rather than committed. Uploaded PDFs live in Neon, so Render’s ephemeral disk is not required.
 
 Render Free spins down idle web services; for a live interview/demo, either wait for the first request to wake the API or upgrade the backend temporarily to Render Starter. The prototype intentionally uses one shared database and has no authentication.
 
-## Resetting Local or Hosted Data
+## Resetting Demo Data
 
-There is no delete/reset API or UI button. To reset the local workspace:
+There are two supported ways to clear billing data.
 
-```powershell
-docker compose down -v
-docker compose up -d --build
-```
+### 1. Protected frontend button
 
-This deletes the local PostgreSQL volume, including all invoices and uploads, and recreates the seeded vendor/PO baseline.
+When `VITE_ENABLE_DEMO_RESET=true` and the backend has `ALLOW_DEMO_RESET=true` plus `DEMO_RESET_TOKEN`, the sidebar/mobile nav shows **Reset demo data**. Clicking it opens a confirmation dialog asking for the reset password; the **Clear demo data** button calls `POST /api/demo/reset` with an `X-Demo-Reset-Token` header and `{"confirm":"RESET"}`. The endpoint:
 
-For the hosted Neon database, either use a fresh Neon project/database and update Render’s `DATABASE_URL`, or clear invoice-related tables while keeping seeded vendors/POs:
+- refuses reset while a processing run is actively `RUNNING`
+- clears invoices, PDFs, runs, findings, audit logs, reviews, and PO consumption in one transaction
+- preserves seeded vendors and POs and resets PO balances/identities
+- returns counts of cleared and preserved records
+
+### 2. Manual SQL / fresh database
+
+For the local workspace, `docker compose down -v` then `docker compose up -d --build` deletes the local PostgreSQL volume and recreates the seeded vendor/PO baseline.
+
+For the hosted Neon database, either use a fresh Neon project/database and update Render's `DATABASE_URL`, or clear invoice-related tables while keeping seeded vendors/POs:
 
 ```sql
 TRUNCATE TABLE
@@ -374,7 +388,7 @@ TRUNCATE TABLE
 RESTART IDENTITY CASCADE;
 ```
 
-The SQL operation is irreversible; only use it on the demo/test database.
+The reset button and SQL operation are irreversible; only use them on the demo/test database.
 
 ## Known Limitations
 
